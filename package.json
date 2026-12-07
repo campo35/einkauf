@@ -1,0 +1,17 @@
+{
+  "name": "familien-einkauf",
+  "version": "1.0.0",
+  "description": "Familien-Einkaufsliste mit Vorrat und Live-Strichcodescanner",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@zxing/library": "^0.21.3",
+    "esbuild": "^0.28.2",
+    "firebase": "^11.10.0"
+  },
+  "private": true
+}

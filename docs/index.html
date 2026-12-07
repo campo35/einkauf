@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Familien-Einkauf</title>
+<meta name="description" content="Gemeinsame Einkaufsliste und Vorrat für die Familie, mit Live-Strichcodescanner.">
+<meta name="theme-color" content="#e2462b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Laden -->
+<div id="s-load" class="screen"><h1>Familien-Einkauf</h1><p>Wird geladen …</p></div>
+
+<!-- Anmelden -->
+<div id="s-login" class="screen" hidden>
+  <h1>Familien-Einkauf</h1>
+  <p>Melde dich an, damit deine Familie dieselbe Liste und denselben Vorrat sieht.</p>
+  <div class="card">
+    <button class="btn gbtn" id="g-login" type="button">Mit Google anmelden</button>
+    <div class="or">oder mit E-Mail</div>
+    <form id="f-mail" class="card" style="margin:0;border:0;padding:0" autocomplete="on">
+      <input name="email" type="email" placeholder="E-Mail" required autocomplete="email">
+      <input name="pw" type="password" placeholder="Passwort (mind. 6 Zeichen)" required minlength="6" autocomplete="current-password">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button class="btn" name="login">Anmelden</button>
+        <button class="ghost" name="signup" type="button" id="m-signup">Konto anlegen</button>
+      </div>
+      <button class="ghost small" type="button" id="m-reset">Passwort vergessen</button>
+    </form>
+    <div class="err" id="login-err"></div>
+  </div>
+</div>
+
+<!-- Familie anlegen / beitreten -->
+<div id="s-home" class="screen" hidden>
+  <h1>Deine Familie</h1>
+  <p>Lege eine Familie an oder tritt mit dem Code bei, den dir jemand aus der Familie geschickt hat.</p>
+  <form class="card" id="f-join" autocomplete="off">
+    <h2>Mit Code beitreten</h2>
+    <input name="code" placeholder="Familien-Code, z. B. K7P2-XM4Q" required maxlength="12" style="text-transform:uppercase;letter-spacing:.08em">
+    <button class="btn">Beitreten</button>
+  </form>
+  <form class="card" id="f-create" autocomplete="off">
+    <h2>Neue Familie anlegen</h2>
+    <input name="name" placeholder="Name, z. B. Familie Berger" required maxlength="40">
+    <button class="ghost">Anlegen</button>
+  </form>
+  <div class="err" id="home-err"></div>
+  <button class="ghost small" id="home-out" type="button">Abmelden</button>
+</div>
+
+<!-- App -->
+<div id="s-app" hidden>
+<header>
+  <div class="top">
+    <h1 id="hname">Familien-Einkauf</h1>
+    <div class="who"><span id="who"></span><button class="hbtn" id="b-settings" type="button">Familie &amp; Einladen</button></div>
+  </div>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-list" aria-selected="true">Einkaufswagen<span class="n" id="n-list">0</span></button>
+    <button role="tab" id="t-stock" aria-selected="false">Vorrat<span class="n" id="n-stock">0</span></button>
+  </div>
+</header>
+<main>
+  <div class="note" id="note"></div>
+
+  <section id="v-list">
+    <form class="add" id="f-list" autocomplete="off">
+      <input name="name" list="dl" placeholder="Was wird gebraucht? z. B. Milch" aria-label="Produkt" required maxlength="60">
+      <input name="qty" type="number" min="0.1" step="any" value="1" aria-label="Menge">
+      <select name="unit" aria-label="Einheit"></select>
+      <button class="btn">In den Wagen</button>
+      <div class="hint" id="hint" aria-live="polite">Beim Tippen siehst du sofort, was im Vorrat ist.</div>
+    </form>
+    <datalist id="dl"></datalist>
+    <div class="scan lscan">
+      <div class="scanrow">
+        <button class="btn scanbtn" id="lscanbtn" type="button"><svg width="26" height="20" viewBox="0 0 26 20" aria-hidden="true"><path fill="currentColor" d="M0 0h2v20H0zM4 0h1v20H4zM7 0h3v20H7zM12 0h1v20h-1zM15 0h2v20h-2zM19 0h1v20h-1zM22 0h1v20h-1zM24 0h2v20h-2z"/></svg>Scannen und abhaken</button>
+        <form id="f-lcode" class="codeform" autocomplete="off">
+          <input id="lcode" inputmode="numeric" placeholder="oder Code eintippen" aria-label="Strichcode eintippen zum Abhaken" maxlength="64">
+          <button class="ghost">Abhaken</button>
+        </form>
+      </div>
+      <div class="hint" id="lscanmsg" aria-live="polite">Kamera auf den Strichcode halten: Produkte im Wagen werden automatisch abgehakt.</div>
+      <div id="lscanres" hidden></div>
+    </div>
+    <div class="sum" id="sum"></div>
+    <div class="board" id="board"></div>
+    <label class="opts"><input type="checkbox" id="book" checked> Gekauftes automatisch in den Vorrat buchen</label>
+    <div id="donewrap" hidden>
+      <h2>Im Wagen gelandet <button class="ghost small" id="clear">Erledigte entfernen</button></h2>
+      <div class="board done" id="doneboard"></div>
+    </div>
+  </section>
+
+  <section id="v-stock" hidden>
+    <div class="scan">
+      <div class="scanrow">
+        <button class="btn scanbtn" id="scanbtn" type="button"><svg width="26" height="20" viewBox="0 0 26 20" aria-hidden="true"><path fill="currentColor" d="M0 0h2v20H0zM4 0h1v20H4zM7 0h3v20H7zM12 0h1v20h-1zM15 0h2v20h-2zM19 0h1v20h-1zM22 0h1v20h-1zM24 0h2v20h-2z"/></svg>Strichcode scannen</button>
+        <form id="f-code" class="codeform" autocomplete="off">
+          <input id="code" inputmode="numeric" placeholder="oder Code eintippen" aria-label="Strichcode eintippen" maxlength="64">
+          <button class="ghost">Suchen</button>
+        </form>
+      </div>
+      <div class="hint" id="scanmsg" aria-live="polite">Kamera auf den Strichcode halten, Nummer eintippen oder einen Handscanner nutzen. Unbekannte Codes werden live bei Open Food, Beauty und Products Facts nachgeschlagen.</div>
+      <div id="scanres" hidden></div>
+    </div>
+    <h2 class="sub">Manuell erfassen</h2>
+    <form class="add stock" id="f-stock" autocomplete="off">
+      <input name="name" placeholder="Produkt im Vorrat, z. B. Nudeln" aria-label="Produkt" required maxlength="60">
+      <input name="qty" type="number" min="0" step="any" value="1" aria-label="Bestand">
+      <select name="unit" aria-label="Einheit"></select>
+      <input name="min" type="number" min="0" step="any" value="1" aria-label="Mindestmenge" title="Mindestmenge">
+      <button class="btn">Erfassen</button>
+      <div class="hint">Bestand · Einheit · Mindestmenge. Fällt der Bestand auf oder unter die Mindestmenge, wird er rot markiert.</div>
+    </form>
+    <input id="search" type="search" placeholder="Vorrat durchsuchen" aria-label="Vorrat durchsuchen">
+    <table>
+      <thead><tr><th>Produkt</th><th>Bestand</th><th>Mindestens</th><th></th></tr></thead>
+      <tbody id="stockrows"></tbody>
+    </table>
+    <div class="empty" id="stockempty" hidden>Noch nichts im Vorrat erfasst.</div>
+  </section>
+</main>
+</div>
+
+<!-- Familie / Einladen -->
+<dialog id="d-settings">
+  <div class="dlg">
+    <h2 id="d-hname">Familie</h2>
+    <p style="margin:0;color:var(--mut)">Mit diesem Code treten weitere Familienmitglieder bei: App öffnen, anmelden, Code eingeben.</p>
+    <div class="joincode" id="d-code">…</div>
+    <button class="btn" id="d-copy" type="button">Einladung kopieren</button>
+    <div><b>Mitglieder</b><ul class="members" id="d-members"></ul></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="ghost small" id="d-leave" type="button">Familie verlassen</button>
+      <button class="ghost small" id="d-out" type="button">Abmelden</button>
+      <button class="ghost small" id="d-close" type="button" style="margin-left:auto">Schließen</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Live-Scanner -->
+<div id="scanner" hidden>
+  <video id="svideo" playsinline muted></video>
+  <div class="sframe"><div class="sline"></div></div>
+  <div class="stitle" id="stitle">Strichcode scannen</div>
+  <div class="sbar">
+    <div class="smsg" id="smsg" aria-live="polite">Strichcode in den Rahmen halten</div>
+    <div class="srow">
+      <button class="ghost" id="storch" type="button" hidden>Licht</button>
+      <button class="btn" id="sclose" type="button">Fertig</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

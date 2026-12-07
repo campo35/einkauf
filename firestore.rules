@@ -1,0 +1,49 @@
+rules_version = '2';
+// Sicherheitsregeln: Nur Mitglieder einer Familie sehen und ändern deren Liste und Vorrat.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function house(hid) { return get(/databases/$(database)/documents/households/$(hid)).data; }
+    function isMember(hid) { return signedIn() && exists(/databases/$(database)/documents/households/$(hid)/members/$(me())); }
+
+    // Merkt sich, zu welcher Familie ein Konto gehört
+    match /users/{uid} {
+      allow read, write: if signedIn() && me() == uid;
+    }
+
+    // Familien-Code -> Familie. Lesen nur einzeln (wer den Code kennt), nie auflisten.
+    match /joinCodes/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn() && house(request.resource.data.hid).owner == me()
+                    && house(request.resource.data.hid).joinCode == code;
+      allow delete: if signedIn() && house(resource.data.hid).owner == me();
+    }
+
+    match /households/{hid} {
+      allow create: if signedIn() && request.resource.data.owner == me()
+                    && request.resource.data.joinCode is string && request.resource.data.joinCode.size() == 8;
+      allow read: if isMember(hid);
+      allow update: if isMember(hid) && request.resource.data.owner == resource.data.owner
+                    && request.resource.data.joinCode == resource.data.joinCode;
+      allow delete: if signedIn() && resource.data.owner == me();
+
+      match /members/{uid} {
+        allow read: if isMember(hid);
+        // Beitreten: nur sich selbst, und nur als Gründer oder mit dem richtigen Familien-Code
+        allow create: if signedIn() && uid == me() && (
+          house(hid).owner == me() ||
+          (request.resource.data.code is string &&
+           request.resource.data.code == house(hid).joinCode)
+        );
+        allow update: if signedIn() && uid == me();
+        // Austreten: man selbst; entfernen: Gründer
+        allow delete: if signedIn() && (uid == me() || house(hid).owner == me());
+      }
+
+      match /{coll}/{id} {
+        allow read, write: if coll in ['list', 'stock', 'codes'] && isMember(hid);
+      }
+    }
+  }
+}
