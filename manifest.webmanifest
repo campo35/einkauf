@@ -1,0 +1,16 @@
+{
+  "name": "Familien-Einkauf",
+  "short_name": "Einkauf",
+  "description": "Gemeinsame Einkaufsliste und Vorrat für die Familie",
+  "lang": "de",
+  "start_url": "./#wagen",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#e2462b",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
