@@ -1,15 +1,28 @@
-// Erzeugt ein EAN-13-Barcodebild und daraus ein Video, das Chromium als Kamera verwendet.
+// Erzeugt ein EAN-13-Barcodebild und daraus ein Y4M-Video, das Chromium als Kamera verwendet
+// (ohne externe Programme: Graustufenbild als Y-Ebene, neutrale Farbebenen).
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import sharp from 'sharp';
 import bwipjs from 'bwip-js';
 import { TEST_EAN } from './helpers.js';
+
+const W = 640, H = 480, FRAMES = 10;
 
 export default async function globalSetup() {
   const dir = path.resolve('test-results/e2e-assets');
   fs.mkdirSync(dir, { recursive: true });
   const png = await bwipjs.toBuffer({ bcid: 'ean13', text: TEST_EAN, scale: 4, height: 22, includetext: true, backgroundcolor: 'FFFFFF', paddingwidth: 12, paddingheight: 8 });
   fs.writeFileSync(path.join(dir, 'barcode.png'), png);
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-loop', '1', '-i', path.join(dir, 'barcode.png'),
-    '-vf', 'scale=600:-2,pad=640:480:(ow-iw)/2:(oh-ih)/2:white,format=yuv420p', '-t', '2', '-r', '10', path.join(dir, 'barcode.y4m')]);
+
+  const fitted = await sharp(png).flatten({ background: '#ffffff' }).resize({ width: 600, height: H - 40, fit: 'inside' }).toBuffer({ resolveWithObject: true });
+  const { width: bw, height: bh } = fitted.info;
+  const left = Math.floor((W - bw) / 2), top = Math.floor((H - bh) / 2);
+  const luma = await sharp(fitted.data)
+    .extend({ top, bottom: H - bh - top, left, right: W - bw - left, background: '#ffffff' })
+    .greyscale().raw().toBuffer({ resolveWithObject: true });
+  if (luma.info.width !== W || luma.info.height !== H || luma.info.channels !== 1) throw new Error('Unerwartetes Bildformat für das Kamera-Video');
+  const chroma = Buffer.alloc((W / 2) * (H / 2), 128);
+  const frame = Buffer.concat([Buffer.from('FRAME\n'), luma.data, chroma, chroma]);
+  const header = Buffer.from(`YUV4MPEG2 W${W} H${H} F10:1 Ip A1:1 C420jpeg\n`);
+  fs.writeFileSync(path.join(dir, 'barcode.y4m'), Buffer.concat([header, ...Array(FRAMES).fill(frame)]));
 }
