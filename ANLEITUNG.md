@@ -105,10 +105,6 @@ Ideal zum Ausprobieren: Die App läuft auf deinem Windows-PC, Mac oder Linux-Rec
    - Mit Git: `git clone https://github.com/campo35/einkauf.git vorratsheld`
    - Ohne Git: auf GitHub *Code → Download ZIP* wählen und die Datei entpacken.
 
-   > Solange die neue Version noch nicht in den Hauptzweig `main` übernommen ist, liegt sie im Branch `claude/quirky-mendel-1pjudf`.
-   > - Mit Git: `git clone -b claude/quirky-mendel-1pjudf https://github.com/campo35/einkauf.git vorratsheld`
-   > - Ohne Git: auf GitHub erst oben links diesen Branch auswählen, dann *Code → Download ZIP*.
-
 #### Schritt 2: Starten per Doppelklick
 
 | System | Datei im Ordner doppelklicken |

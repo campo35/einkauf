@@ -87,4 +87,4 @@ Weitere geprüfte Punkte:
 12. **Spracheingabe** funktioniert nur in Browsern mit Web-Speech-API (Chrome, Edge, Safari). In Firefox ist sie nicht verfügbar.
 13. **Skalierung:** ein Serverprozess mit SQLite, ausgelegt für Familien und kleine Gruppen (Hunderte Haushalte). Kein horizontales Skalieren.
 14. **Erweiterungen** (MHD-Erkennung per Foto, Verbrauchsprognosen, Rezeptvorschläge, Preisverlaufsdiagramme) sind **nicht** umgesetzt. Den Stand je Punkt zeigt [ARCHITEKTUR.md](ARCHITEKTUR.md#erweiterbarkeit).
-15. **GitHub Pages:** Die frühere Version war unter `campo35.github.io/einkauf` veröffentlicht. Vorratsheld braucht einen Server und kann dort nicht laufen. Die alte Seite verschwindet, sobald dieser Stand in `main` übernommen wird. Danach Pages in den Repository-Einstellungen abschalten.
+15. **GitHub Pages:** Die frühere Version war unter `campo35.github.io/einkauf` veröffentlicht. Vorratsheld braucht einen Server und kann dort nicht laufen. Seit der Übernahme in `main` ist die alte Seite nicht mehr nutzbar. GitHub Pages sollte in den Repository-Einstellungen abgeschaltet werden.
