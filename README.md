@@ -19,6 +19,12 @@
 
 ## Schnellstart
 
+**Kostenlos auf dem eigenen PC ausprobieren:**
+1. Node.js 22 installieren.
+2. `start-windows.bat`, `start-mac.command` oder `start-linux.sh` doppelklicken.
+
+Handy-Anbindung siehe [ANLEITUNG.md, A3](ANLEITUNG.md#a3-lokaler-testbetrieb-auf-dem-eigenen-pc-kostenlos).
+
 ```bash
 # Produktionsbetrieb mit eigener Domain und automatischem HTTPS
 cp .env.example .env        # DOMAIN, APP_URL usw. eintragen

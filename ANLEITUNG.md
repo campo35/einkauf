@@ -8,7 +8,7 @@ Vorratsheld besteht aus **einem** Programm, das Server und App zugleich ist. Die
 |---|---|---|
 | **A1. Mietserver mit Docker** (empfohlen) | Zugriff von überall, auch unterwegs im Supermarkt | ca. 4–6 € / Monat + Domain |
 | **A2. Heimserver** (Raspberry Pi, NAS, alter PC) | Technisch Versierte mit eigener Hardware | nur Strom |
-| **A3. Lokal ohne Docker** | Ausprobieren und Entwicklung | 0 € |
+| **A3. Lokaler Testbetrieb auf dem eigenen PC** (Startskript per Doppelklick) | Erst einmal ausprobieren und Kinderkrankheiten finden | **0 €** |
 
 > Wichtig: Kamera (Scanner, Bonfoto), Installation als App und Push-Benachrichtigungen funktionieren im Browser nur über **HTTPS**. A1 und A2 richten HTTPS automatisch ein. Lokal funktioniert `http://localhost` ebenfalls.
 
@@ -94,17 +94,71 @@ Hat der Anschluss keine öffentliche IPv4-Adresse (DS-Lite), ist ein Tunnel nöt
 
 Das Image läuft auf x86-64 und ARM64 (Raspberry Pi 4/5 mit 64-Bit-System).
 
-### A3. Lokal ohne Docker
+### A3. Lokaler Testbetrieb auf dem eigenen PC (kostenlos)
 
-Voraussetzung: Node.js 22.
+Ideal zum Ausprobieren: Die App läuft auf deinem Windows-PC, Mac oder Linux-Rechner und kostet nichts. Kassenbons liest die eingebaute Texterkennung, ein KI-Schlüssel ist nicht nötig. Später kannst du ohne Datenverlust auf einen Server umziehen (siehe unten).
 
-```bash
-npm install
-npm run build
-npm start            # http://localhost:3000
-```
+#### Schritt 1: Einmalig vorbereiten
 
-Alle Einstellungen aus `.env.example` können als Umgebungsvariablen gesetzt werden, z. B. `ANTHROPIC_API_KEY=… npm start`.
+1. **Node.js 22 (LTS)** von https://nodejs.org herunterladen und installieren. Die Standardeinstellungen passen.
+2. **Vorratsheld herunterladen**, auf eine der beiden Arten:
+   - Mit Git: `git clone https://github.com/campo35/einkauf.git vorratsheld`
+   - Ohne Git: auf GitHub *Code → Download ZIP* wählen und die Datei entpacken.
+
+   > Solange die neue Version noch nicht in den Hauptzweig `main` übernommen ist, liegt sie im Branch `claude/quirky-mendel-1pjudf`.
+   > - Mit Git: `git clone -b claude/quirky-mendel-1pjudf https://github.com/campo35/einkauf.git vorratsheld`
+   > - Ohne Git: auf GitHub erst oben links diesen Branch auswählen, dann *Code → Download ZIP*.
+
+#### Schritt 2: Starten per Doppelklick
+
+| System | Datei im Ordner doppelklicken |
+|---|---|
+| Windows | `start-windows.bat` |
+| macOS | `start-mac.command` |
+| Linux | `start-linux.sh` (oder im Terminal `./start-linux.sh`) |
+
+Das Skript erledigt alles selbst:
+- **Beim ersten Start** installiert es die benötigten Bausteine (1–3 Minuten, Internet nötig) und baut die Oberfläche.
+- Bei jedem Start öffnet es danach den Browser mit `http://localhost:3000`.
+- **Nach einem Update** (`git pull` oder neue ZIP-Datei) installiert und baut es automatisch neu.
+- **Doppelklick bei laufender App** öffnet nur den Browser, ein zweiter Server wird nicht gestartet.
+
+Im Browser legst du das erste Konto an; es wird Verwalter. Das Fenster mit den Meldungen muss offen bleiben, solange die App laufen soll. **Beenden:** Fenster schließen oder `Strg+C` drücken.
+
+Hinweise zu den Systemen:
+- **Windows:** Erscheint „Der Computer wurde durch Windows geschützt“, auf *Weitere Informationen → Trotzdem ausführen* klicken. Fragt die Windows-Firewall nach Netzwerkzugriff für Node.js, *Private Netzwerke* erlauben. Das ist nur nötig, wenn Handys im WLAN zugreifen sollen.
+- **macOS:** Beim ersten Mal *Rechtsklick → Öffnen → Öffnen* wählen, weil die Datei aus dem Internet stammt. Startet sie per Doppelklick gar nicht (nach ZIP-Download fehlt manchmal das Ausführungsrecht), im Terminal `bash start-mac.command` im Ordner eingeben.
+- Alternativ geht auf jedem System im Terminal: `npm run lokal`.
+
+Die **Daten** liegen im Unterordner `data/`: Datenbank `vorratsheld.sqlite`, automatische Sicherungen in `backups/` und Push-Schlüssel. Den Ordner nicht löschen, beim Update bleibt er erhalten.
+
+#### Schritt 3: Mit dem Handy verbinden
+
+Kamera (Scanner, Bonfoto), App-Installation und Push-Benachrichtigungen erlauben Browser nur über **HTTPS**. Über die normale WLAN-Adresse (`http://192.168.…:3000`, wird beim Start angezeigt) öffnet sich die App zwar, aber ohne Kamera. Es gibt drei kostenlose Wege:
+
+**a) Tailscale (empfohlen für die Familie):** ein privates, verschlüsseltes Netz zwischen deinen Geräten mit echtem HTTPS. Die Adresse bleibt immer gleich, und es funktioniert auch unterwegs im Supermarkt.
+1. Tailscale auf dem PC installieren (https://tailscale.com/download), anmelden. Für den privaten Gebrauch ist es kostenlos.
+2. In der Tailscale-Verwaltung (https://login.tailscale.com/admin/dns) **MagicDNS** und **HTTPS Certificates** einschalten.
+3. Auf dem PC einmalig im Terminal bzw. in der Eingabeaufforderung eingeben: `tailscale serve --bg 3000`. Die Einstellung bleibt auch nach einem Neustart bestehen.
+4. Vorratsheld neu starten. Das Startskript erkennt Tailscale und zeigt die Adresse an, z. B. `https://mein-pc.tailabc123.ts.net`.
+5. Im Vorratsheld-Ordner eine Datei `.env` mit dieser Zeile anlegen, damit Passwort-Links stimmen: `APP_URL=https://mein-pc.tailabc123.ts.net`
+   Unter Windows im Editor beim Speichern *Dateityp: Alle Dateien* wählen und als Namen `.env` eingeben, sonst entsteht `.env.txt`.
+6. Auf jedem Familienhandy die Tailscale-App installieren und mit demselben Tailscale-Konto anmelden. Alternativ den PC unter *Machines → Share* für die Konten der Familie freigeben.
+7. Auf dem Handy die Adresse öffnen und die App installieren (siehe Teil B, „App aufs Handy holen“).
+
+**b) Cloudflare Quick Tunnel (für einen schnellen Einzeltest):** `cloudflared` installieren (https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/) und eingeben: `cloudflared tunnel --url http://localhost:3000`. Die angezeigte `https://….trycloudflare.com`-Adresse funktioniert sofort, auch ohne Konto. Nachteile: Die Adresse ändert sich bei jedem Start (eine installierte App funktioniert dann nicht mehr), und die Daten laufen über Cloudflare.
+
+**c) USB-Kabel (nur Android, nur ein Gerät):**
+1. Auf dem Handy die Entwickleroptionen und *USB-Debugging* einschalten und das Handy per USB anschließen.
+2. Am PC in Chrome `chrome://inspect/#devices` öffnen, *Port forwarding* aktivieren und `3000` → `localhost:3000` eintragen.
+3. Auf dem Handy in Chrome `http://localhost:3000` öffnen. Alles funktioniert, solange das Kabel steckt.
+
+#### Gut zu wissen
+
+- Die App ist nur erreichbar, **solange der PC läuft und das Startfenster offen ist**. Ist der PC aus, zeigen die Handys den zuletzt geladenen Stand. Abhaken und Hinzufügen werden gemerkt und später übertragen.
+- Eine andere Portnummer oder weitere Einstellungen (siehe Tabelle „Konfiguration“) gehören in die Datei `.env`, z. B. `PORT=3001`.
+- **Später umziehen auf Server oder Raspberry Pi:** entweder den Ordner `data/` mitnehmen oder in der App unter *Einstellungen → Daten & Sicherung* eine vollständige Sicherung (JSON) exportieren und auf dem neuen System wiederherstellen.
+- Für Entwickler: `npm run dev` startet Server und Oberfläche mit automatischem Neuladen bei Codeänderungen.
 
 ### Konfiguration (Umgebungsvariablen)
 

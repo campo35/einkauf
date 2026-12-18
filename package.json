@@ -13,7 +13,8 @@
     "start": "node server/index.js",
     "test": "node --test --test-concurrency=1 tests/server/*.test.js",
     "test:e2e": "playwright test --trace off",
-    "admin": "node server/admin.js"
+    "admin": "node server/admin.js",
+    "lokal": "node scripts/start-local.mjs"
   },
   "license": "MIT",
   "dependencies": {
