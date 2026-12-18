@@ -1,0 +1,36 @@
+# Produktionsbetrieb: App + Caddy (automatisches HTTPS über Let's Encrypt)
+# Start:  cp .env.example .env  →  .env anpassen  →  docker compose up -d --build
+services:
+  app:
+    build: .
+    image: vorratsheld:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PORT: "3000"
+      DATA_DIR: /data
+      TRUST_PROXY: "true"
+    volumes:
+      - vorratsheld-data:/data
+    expose:
+      - "3000"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [app]
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?Bitte DOMAIN in .env setzen}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  vorratsheld-data:
+  caddy-data:
+  caddy-config:

@@ -1,0 +1,11 @@
+# Caddy holt und erneuert das TLS-Zertifikat für {$DOMAIN} automatisch (Let's Encrypt).
+{$DOMAIN} {
+	encode zstd gzip
+	# Live-Synchronisation (Server-Sent Events) nicht puffern
+	reverse_proxy app:3000 {
+		flush_interval -1
+	}
+	header {
+		-Server
+	}
+}

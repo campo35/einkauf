@@ -1,155 +1,249 @@
-# Familien-Einkauf: Einrichtung
+# Vorratsheld – Installations- und Bedienungsanleitung
 
-Die App ist fertig gebaut im Ordner **`docs/`**. Damit eure Familie sie gemeinsam nutzen kann, braucht sie
-einen kostenlosen Firebase-Zugang von Google (Speicher + Anmeldung) und eine Adresse im Internet.
-Einmalig ca. 20–30 Minuten.
+## Teil A: Installation
 
-> **Ausprobieren ohne Einrichtung:** `docs/` an eine beliebige https-Adresse hochladen (Schritt 5) –
-> solange `config.js` nicht ausgefüllt ist, läuft die App im **Demo-Modus** (Daten nur auf dem einen Gerät).
+Vorratsheld besteht aus **einem** Programm, das Server und App zugleich ist. Die Daten liegen in einer SQLite-Datenbankdatei. Es gibt drei Wege, die App zu betreiben:
 
----
+| Weg | Für wen | Kosten |
+|---|---|---|
+| **A1. Mietserver mit Docker** (empfohlen) | Zugriff von überall, auch unterwegs im Supermarkt | ca. 4–6 € / Monat + Domain |
+| **A2. Heimserver** (Raspberry Pi, NAS, alter PC) | Technisch Versierte mit eigener Hardware | nur Strom |
+| **A3. Lokal ohne Docker** | Ausprobieren und Entwicklung | 0 € |
 
-## 1. Firebase-Projekt anlegen
+> Wichtig: Kamera (Scanner, Bonfoto), Installation als App und Push-Benachrichtigungen funktionieren im Browser nur über **HTTPS**. A1 und A2 richten HTTPS automatisch ein. Lokal funktioniert `http://localhost` ebenfalls.
 
-1. <https://console.firebase.google.com> öffnen, mit einem Google-Konto anmelden.
-2. **Projekt erstellen** → Name z. B. `familien-einkauf` → Google Analytics ausschalten → **Projekt erstellen**.
-3. Der kostenlose Tarif („Spark“) reicht für eine Familie völlig aus. Keine Kreditkarte nötig.
+### A1. Mietserver mit Docker und automatischem HTTPS
 
-## 2. Anmeldung einschalten
+**Voraussetzungen:**
+- Ein kleiner Linux-Server (z. B. Hetzner Cloud, kleinste Instanz, Standort Deutschland), Ubuntu 24.04
+- Eine Domain oder Subdomain (z. B. `vorrat.familie-mueller.de`), deren **A-Record** auf die IP des Servers zeigt
+- Offene Ports 80 und 443
 
-1. Links **Erstellen → Authentication** → **Jetzt starten**.
-2. Reiter **Anmeldemethode**:
-   - **Google** → aktivieren → Support-E-Mail wählen → Speichern.
-   - **E-Mail-Adresse/Passwort** → aktivieren → Speichern (für Familienmitglieder ohne Google-Konto).
-
-## 3. Datenbank anlegen und Zugangsdaten eintragen
-
-1. Links **Erstellen → Firestore Database** → **Datenbank erstellen**.
-   - Standort: **`europe-west3 (Frankfurt)`**
-   - **Im Produktionsmodus starten**
-2. Zahnrad oben links → **Projekteinstellungen** → unten bei „Meine Apps“ das Symbol **`</>`** (Web) →
-   Name `Einkauf` → **App registrieren** (Firebase Hosting hier *nicht* anhaken, das kommt in Schritt 5).
-3. Es erscheint ein Block `const firebaseConfig = { ... }`. Die Werte in **`docs/config.js`** eintragen:
-
-```js
-window.FIREBASE_CONFIG = {
-  apiKey: "AIza…",
-  authDomain: "familien-einkauf-xxxx.firebaseapp.com",
-  projectId: "familien-einkauf-xxxx",
-  storageBucket: "familien-einkauf-xxxx.firebasestorage.app",
-  messagingSenderId: "…",
-  appId: "…"
-};
-```
-
-Diese Werte sind nicht geheim. Geschützt werden die Daten durch die Sicherheitsregeln (nächster Schritt).
-
-## 3b. Google-Anmeldung auf dem iPhone
-
-In der installierten App auf dem iPhone funktioniert die Google-Anmeldung nur als **Weiterleitung**
-(ein Pop-up-Fenster findet dort nicht zurück). Damit Safari die Weiterleitung zulässt, muss die Anmeldung
-über **dieselbe Adresse wie die App** laufen. Dafür zwei Einstellungen:
-
-1. In **`docs/config.js`** bei `authDomain` die **Adresse eurer App** eintragen statt `…firebaseapp.com`:
-   - Weg A (Firebase Hosting): `authDomain: "<projekt-id>.web.app"`
-   - Weg B (Netlify): `authDomain: "xyz.netlify.app"` (plus Schritt 3 bei Weg B unten)
-2. In der Google Cloud Console die Rückkehr-Adresse erlauben:
-   <https://console.cloud.google.com> → oben das Firebase-Projekt auswählen → **APIs und Dienste → Anmeldedaten** →
-   unter „OAuth 2.0-Client-IDs“ den Eintrag **Web client (auto created by Google Service)** öffnen →
-   bei **Autorisierte Weiterleitungs-URIs** → **URI hinzufügen**:
-   `https://<eure-app-adresse>/__/auth/handler` (z. B. `https://familien-einkauf-1234.web.app/__/auth/handler`) → **Speichern**.
-   Die Änderung kann ein paar Minuten dauern.
-
-Die App entscheidet selbst: Auf dem iPhone und in installierten Apps nutzt sie die Weiterleitung, sonst ein Pop-up.
-Ist Schritt 3b nicht erledigt, zeigt die installierte iPhone-App bei „Mit Google anmelden“ den Hinweis, sich mit
-E-Mail anzumelden – das funktioniert immer.
-
-> Gut zu wissen: Auf dem iPhone sind installierte App und Safari getrennt. Wer sich in Safari angemeldet hat,
-> meldet sich in der App vom Home-Bildschirm noch einmal an.
-
-## 4. Sicherheitsregeln setzen (wichtig!)
-
-Firestore → Reiter **Regeln** → den gesamten Inhalt der Datei **`firestore.rules`** hineinkopieren → **Veröffentlichen**.
-
-Damit gilt: Nur angemeldete Mitglieder einer Familie sehen und ändern deren Liste und Vorrat.
-Beitreten kann nur, wer den Familien-Code kennt. (Bei Weg A in Schritt 5 passiert das automatisch.)
-
-## 5. Online stellen (eine Möglichkeit wählen)
-
-### Schon erledigt: GitHub Pages
-
-Die App ist bereits über GitHub Pages online: **https://campo35.github.io/einkauf/**
-Nach dem Eintragen der Firebase-Zugangsdaten in `docs/config.js` (direkt auf github.com bearbeitbar:
-Datei öffnen → Stift-Symbol → Änderungen speichern) ist sie nach ca. 1 Minute für die ganze Familie bereit.
-Zusätzlich nötig: Firebase → Authentication → **Einstellungen → Autorisierte Domains** → `campo35.github.io` hinzufügen,
-und die Sicherheitsregeln aus Schritt 4 von Hand setzen.
-
-Einschränkung: Auf GitHub Pages lässt sich Schritt 3b nicht einrichten. In der installierten App auf dem iPhone
-melden sich Familienmitglieder deshalb mit **E-Mail und Passwort** an (in Safari selbst geht auch Google).
-Wer Google auch in der iPhone-App möchte, nimmt zusätzlich Weg A.
-
-### Weg A: Firebase Hosting (empfohlen, alles an einem Ort)
-
-Braucht einmalig Node.js (<https://nodejs.org>, LTS-Version) auf einem Computer:
+**Schritt für Schritt:**
 
 ```bash
-npm install -g firebase-tools
-firebase login
-cd einkauf-app            # dieser Ordner
-firebase use --add        # Projekt aus Schritt 1 auswählen, Alias: default
-firebase deploy           # lädt docs/ hoch UND setzt die Sicherheitsregeln
+# 1. Docker installieren (offizielles Skript)
+curl -fsSL https://get.docker.com | sh
+
+# 2. Quellcode holen
+git clone https://github.com/campo35/einkauf.git vorratsheld
+cd vorratsheld
+
+# 3. Konfiguration anlegen
+cp .env.example .env
+nano .env          # mindestens DOMAIN, APP_URL und VAPID_SUBJECT eintragen
+
+# 4. Starten (baut das Image, holt das HTTPS-Zertifikat automatisch)
+docker compose up -d --build
+
+# 5. Prüfen
+docker compose ps
+docker compose logs -f app
 ```
 
-Die App ist dann erreichbar unter `https://<projekt-id>.web.app`.
+Dann `https://<deine-domain>` im Handy-Browser öffnen und das erste Konto anlegen. **Das erste Konto wird Verwalter der Installation.**
 
-### Weg B: Netlify Drop (ohne Installation)
+**Optional: KI-Kassenbonerkennung.** Unter https://console.anthropic.com ein Konto anlegen, Guthaben aufladen und einen API-Schlüssel erstellen. Den Schlüssel in `.env` als `ANTHROPIC_API_KEY=…` eintragen und mit `docker compose up -d` neu starten. Ohne Schlüssel arbeitet die App mit lokaler Texterkennung (siehe Teil B, „Kassenbon“).
 
-1. <https://app.netlify.com/drop> öffnen, kostenloses Konto anlegen.
-2. Den Ordner **`docs`** in das Fenster ziehen. Fertig – Netlify zeigt eine Adresse wie `https://xyz.netlify.app`.
-3. **Wichtig:** In Firebase → Authentication → **Einstellungen → Autorisierte Domains** → **Domain hinzufügen** → `xyz.netlify.app`.
-4. Für Google auf dem iPhone (Schritt 3b): Im Ordner `docs` eine Datei **`_redirects`** (ohne Endung) mit dieser
-   einen Zeile anlegen und den Ordner erneut hochziehen:
-   ```
-   /__/auth/*  https://<projekt-id>.firebaseapp.com/__/auth/:splat  200
-   ```
-5. Sicherheitsregeln wie in Schritt 4 von Hand setzen.
+**Updates einspielen:**
 
-## 6. Auf dem Handy installieren
+```bash
+cd vorratsheld
+git pull
+docker compose up -d --build
+```
 
-- **iPhone (Safari, ab iOS 15):** Adresse in **Safari** öffnen → Teilen-Symbol → **Zum Home-Bildschirm**.
-  Auf dem iPhone gibt es keine Taschenlampen-Taste und kein Vibrieren beim Scannen; die Kamera-Erlaubnis
-  fragt iOS in der installierten App manchmal bei jedem Start neu ab.
-- **Android (Chrome):** Adresse öffnen → Menü ⋮ → **App installieren** / **Zum Startbildschirm hinzufügen**.
+Die Datenbank-Migrationen laufen beim Start automatisch.
 
-Beim ersten Scannen fragt das Handy nach der Kamera-Erlaubnis → **Erlauben**.
+**Wo liegen die Daten?** Im Docker-Volume `vorratsheld_vorratsheld-data`, im Container unter `/data`:
+- `vorratsheld.sqlite`: die Datenbank
+- `backups/`: automatische tägliche Sicherungen, standardmäßig die letzten 14
+- `vapid.json`: Schlüssel für Push-Benachrichtigungen (nicht löschen, sonst müssen alle Geräte Push neu aktivieren)
 
-## 7. Familie einladen
+**Sicherung zusätzlich außerhalb des Servers ablegen** (empfohlen, z. B. per Cronjob auf einem anderen Rechner):
 
-1. Eine Person meldet sich an und wählt **Neue Familie anlegen**.
-2. Oben **Familie & Einladen** → **Einladung kopieren** → per WhatsApp o. ä. verschicken.
-3. Die anderen öffnen den Link, melden sich an und geben den **Familien-Code** ein (z. B. `K9YG-H9XA`).
+```bash
+docker compose cp app:/data/backups ./vorratsheld-backups
+```
+
+**Wiederherstellen aus einer Sicherung:**
+
+```bash
+docker compose stop app
+docker compose cp ./vorratsheld-backups/<datei>.sqlite app:/data/vorratsheld.sqlite
+docker compose start app
+```
+
+Alternativ in der App unter *Einstellungen → Daten & Sicherung* eine JSON-Sicherung des Haushalts wiederherstellen (nur Haushaltsverwalter).
+
+**Verwaltung per Kommandozeile:**
+
+```bash
+docker compose exec app node server/admin.js users                         # Konten auflisten
+docker compose exec app node server/admin.js reset-password <email> <neu>  # Passwort setzen
+docker compose exec app node server/admin.js backup                        # Sicherung jetzt
+```
+
+### A2. Heimserver (Raspberry Pi 4/5, NAS mit Docker, alter PC)
+
+Wie A1. Zusätzlich muss der Server von außen erreichbar sein:
+1. Im Router die Ports 80 und 443 auf den Heimserver weiterleiten.
+2. Einen DynDNS-Namen einrichten (bei vielen Routern eingebaut, z. B. MyFRITZ!) und diesen als `DOMAIN` verwenden.
+
+Hat der Anschluss keine öffentliche IPv4-Adresse (DS-Lite), ist ein Tunnel nötig, z. B. Cloudflare Tunnel oder Tailscale. Wer die App nur im heimischen WLAN nutzen will, braucht trotzdem ein gültiges HTTPS-Zertifikat für Kamera und App-Installation. Am einfachsten geht das ebenfalls über eine Domain mit Caddy.
+
+Das Image läuft auf x86-64 und ARM64 (Raspberry Pi 4/5 mit 64-Bit-System).
+
+### A3. Lokal ohne Docker
+
+Voraussetzung: Node.js 22.
+
+```bash
+npm install
+npm run build
+npm start            # http://localhost:3000
+```
+
+Alle Einstellungen aus `.env.example` können als Umgebungsvariablen gesetzt werden, z. B. `ANTHROPIC_API_KEY=… npm start`.
+
+### Konfiguration (Umgebungsvariablen)
+
+| Variable | Standard | Bedeutung |
+|---|---|---|
+| `APP_URL` | `http://localhost:3000` | Öffentliche Adresse (für Links in Einladungen und Passwort-Links) |
+| `REGISTRATION` | `invite` | `invite`: nach dem ersten Konto nur mit Einladungscode. `open`: jeder darf sich registrieren |
+| `ANTHROPIC_API_KEY` | leer | Schlüssel für die KI-Bonerkennung (optional) |
+| `RECEIPT_AI_MODEL` / `RECEIPT_AI_EFFORT` | Opus-Modell / `medium` | Modell und Gründlichkeit der KI-Bonerkennung |
+| `PRODUCT_LOOKUP` | `true` | Barcodes in Open Food Facts nachschlagen |
+| `BACKUP_HOUR` / `BACKUP_KEEP` | `3` / `14` | Uhrzeit der täglichen Sicherung / Anzahl aufbewahrter Sicherungen |
+| `TZ_APP` | `Europe/Berlin` | Zeitzone für Erinnerungen und Sicherungen |
+| `VAPID_SUBJECT` | – | Kontakt-Adresse für Web-Push (`mailto:…`) |
+| `SESSION_DAYS` | `60` | Wie lange man angemeldet bleibt (verlängert sich bei Nutzung) |
+| `LOGIN_RATE_LIMIT` | `10` | Anmeldeversuche je 15 Minuten (Schutz vor Passwort-Raten) |
+| `DATA_DIR` | `./data` | Speicherort für Datenbank, Sicherungen und Schlüssel |
+| `PORT` | `3000` | Port des Servers |
 
 ---
 
-## Was die App kann
+## Teil B: Bedienung
 
-- **Einkaufswagen:** Produkte eintragen, jede Kachel zeigt sofort den Vorrat (grün: genug da, gelb: teilweise, rot: nicht da).
-  Antippen = gekauft (wird auf Wunsch in den Vorrat gebucht).
-- **Live-Scanner im Laden:** „Scannen und abhaken“ – bekannte Produkte werden sofort abgehakt, die Kamera bleibt
-  für das nächste Produkt offen. Unbekannte Codes werden **live** bei Open Food Facts, Open Beauty Facts und
-  Open Products Facts nachgeschlagen; passendes Produkt antippen, ab dann kennt die App den Code.
-- **Vorrat:** Scannen zum Ein- und Ausbuchen, + / − Knöpfe, Mindestmengen, „Auf die Liste“.
-- **Handscanner** (USB/Bluetooth) funktionieren im Feld „Code eintippen“.
-- **Offline:** Im Laden ohne Netz weiterarbeiten – Änderungen werden übertragen, sobald wieder Empfang da ist.
+### App aufs Handy holen
 
-## Änderungen an der App selbst
+- **Android (Chrome):** Adresse öffnen → Menü ⋮ → *App installieren* bzw. *Zum Startbildschirm hinzufügen*.
+- **iPhone (Safari):** Adresse öffnen → Teilen-Symbol → *Zum Home-Bildschirm*. Push-Benachrichtigungen gibt es auf dem iPhone erst ab iOS 16.4 und nur, wenn die App so installiert wurde.
 
-Quellcode liegt in `src/`. Nach Änderungen: `npm install` (einmalig), dann `npm run build` – erzeugt `docs/` neu
-(eure `docs/config.js` bleibt dabei erhalten). Danach erneut hochladen bzw. `firebase deploy`.
+### Konto und Familie
 
-## Kosten & Datenschutz
+1. Die erste Person legt ein Konto an und gibt dem Haushalt einen Namen.
+2. Unter **Einstellungen (Zahnrad) → Haushalt & Mitglieder → Einladung teilen** den Link bzw. Code an die Familie schicken.
+3. Familienmitglieder öffnen den Link, wählen *Konto anlegen* und geben den Einladungscode ein. Schon gehören sie zum Haushalt.
+4. Passwort vergessen? Der Haushaltsverwalter erzeugt unter *Haushalt & Mitglieder* einen **Passwort-Link** (24 Stunden gültig). E-Mails verschickt die App nicht.
 
-- Firebase Spark-Tarif: kostenlos bis 50.000 Lesevorgänge und 20.000 Schreibvorgänge **pro Tag** – eine Familie
-  braucht davon nur einen Bruchteil.
-- Daten liegen in eurem eigenen Firebase-Projekt (Standort Frankfurt). Beim Nachschlagen eines unbekannten Codes
-  wird nur die Strichcode-Nummer an Open Food/Beauty/Products Facts geschickt.
+Alle Änderungen erscheinen sofort auf allen Geräten.
+
+### Lagerorte (Tab „Lagerorte“)
+
+Beim Start gibt es bereits *Küche → Kühlschrank, Gefrierschrank, Vorratsschrank*.
+- **+ Raum** legt einen neuen Raum an (z. B. Garage, Keller).
+- Das **+** neben einem Ort legt einen Unterort an (Regal, Schublade, Fach, Kiste …), beliebig tief.
+- Ein Tipp auf einen Ort zeigt alles, was darin und in seinen Unterorten liegt.
+- Über den **Stift** wird ein Ort umbenannt, verschoben (*Liegt in*) oder gelöscht. Liegt dort noch etwas, fragt die App, wohin der Bestand umgelagert werden soll. So geht nichts verloren.
+
+### Einkauf erfassen (mittlerer Knopf „Erfassen“)
+
+**Kassenbon fotografieren**
+1. Den Bon glatt hinlegen, vollständig und scharf fotografieren (oder ein Foto aus der Galerie wählen).
+2. Die App erkennt Händler, Datum, Summe und alle Positionen. Jede Position wird:
+   - einem vorhandenen Produkt zugeordnet (*zugeordnet*),
+   - als neues Produkt vorgeschlagen (*neues Produkt*) oder
+   - zur Prüfung markiert (*bitte prüfen*).
+3. Alles kontrollieren: Produkt, Menge, Preis, **Lagerort** und optional das MHD. Pfand, Rabatte und Summenzeilen werden automatisch herausgefiltert bzw. verrechnet.
+4. Erst **„… Positionen buchen“** übernimmt alles ins Inventar. Passende Einträge der Einkaufsliste werden dabei abgehakt bzw. entfernt.
+5. Wird derselbe Bon noch einmal erfasst, lehnt die App ihn ab. Ein anderer Bon mit gleichem Händler, Datum und Betrag löst eine Warnung aus. Positionen, die kurz vorher schon über Liste oder Scanner gebucht wurden, sind abgewählt.
+
+Die App merkt sich deine Zuordnungen: Beim nächsten Bon wird „JA! H-MILCH 1,5%“ automatisch deiner „Milch“ zugeordnet.
+
+**Barcode scannen**
+- Modus wählen: *Einkauf einbuchen*, *Verbrauch ausbuchen* oder *Nur nachschlagen*.
+- **Scanner starten** und Produkte nacheinander vor die Kamera halten. Im Einkaufsmodus landen sie im Korb. Danach Menge und Lagerort prüfen und **Einkauf buchen**.
+- Bei unbekanntem Barcode schlägt die App Name, Marke, Größe und Bild aus Open Food Facts vor. Ist das Produkt dort nicht bekannt, legst du es von Hand an. Der Barcode wird gespeichert und ab dann sofort erkannt.
+- Ohne Kamera: *Eintippen* oder *Foto* eines Barcodes wählen. Bei Dunkelheit hilft die Taschenlampe (wenn das Gerät sie unterstützt).
+
+**Manuell eingeben:** Name, Kategorie, Marke, Einheit, Verpackungsgröße, Barcode, Mindestbestand, Menge, Lagerort, MHD und Preis. Existiert das Produkt schon, schlägt die App es vor und erhöht nur den Bestand.
+
+### Einkaufsliste (Tab „Einkaufen“)
+
+- **Schnell hinzufügen:** oben tippen, z. B. `Milch`, `6 Wasser` oder `2 kg Mehl`, und mit Enter bestätigen. Vorschläge aus dem Inventar zeigen gleich, was da ist. 🎤 = Spracheingabe („zwei Milch und Brot“), nur in Browsern mit Spracherkennung (Chrome, Safari).
+- **Inventarprüfung bei jedem Eintrag:**
+  - 🟢 *Bereits vorhanden – 2 Packungen im Kühlschrank 1.*
+  - 🟠 *Teilweise vorhanden – 3 von 6 Flaschen. Es fehlen noch 3 Flaschen.* (Kaufmenge = Fehlmenge)
+  - 🔴 *Nicht vorhanden – bitte einkaufen.*
+- **Antippen** öffnet Details: Menge, Notiz, Kategorie, auf andere Liste verschieben. Bei vorhandenen Produkten gibt es **„Trotzdem kaufen“** für den bewussten Nachkauf.
+- **Abhaken** (Kreis links) legt den Artikel in den Wagen. **Scannen & abhaken** (Barcode-Symbol) hakt bekannte Produkte per Scan ab.
+- **Einkauf abschließen:**
+  1. Für jeden Artikel im Wagen Menge, Lagerort und optional Preis und MHD bestätigen.
+  2. **Ins Inventar buchen** wählen. Der Bestand ist sofort aktuell.
+  3. Artikel, die nicht ins Inventar sollen (z. B. Blumen), vorher bei „ins Inventar“ abwählen.
+- **Mehrere Listen:** **+** neben den Listen-Reitern. Über **⋮** lässt sich die Liste umbenennen, ein Supermarkt zuordnen, die Sortierung wählen (Kategorie, Laufweg des Supermarkts, alphabetisch, zuletzt hinzugefügt) oder die Liste löschen.
+- **Laufweg je Supermarkt:** *Einstellungen → Supermärkte → Laufweg*: Kategorien in der Reihenfolge der Gänge sortieren.
+
+### Inventar (Tab „Inventar“)
+
+- **Suche** nach Name, Marke oder Barcode. **Filter:** vorrätig, niedrig, läuft ab, leer. Dazu Filter nach Kategorie und Lagerort.
+- Jede Zeile zeigt Gesamtmenge und alle Lagerorte. **−** bucht aus, **+** bucht zu.
+- **Produktseite** (Zeile antippen):
+  - **Lagerorte:** Bestand je Ort und MHD-Charge. Je Charge gibt es *Ausbuchen*, *Umlagern* und *Bestand korrigieren* (Inventur).
+  - **Preise:** letzter Preis, Durchschnitt, Preis nach Händler, Einkaufshistorie.
+  - **Verlauf:** jede Bestandsbewegung mit Person und Zeitpunkt.
+  - **Stift:** alle Stammdaten bearbeiten.
+
+**Ausbuchen:**
+1. *Verbraucht*, *Entnommen* oder *Entsorgt* wählen.
+2. Liegt das Produkt an mehreren Orten, den Ort auswählen.
+3. Bei Produkten mit Verpackungsgröße lässt sich auch in g/ml ausbuchen (z. B. 500 g Mehl von einer 1-kg-Packung).
+
+Mehr als vorhanden kann nicht ausgebucht werden. Innerhalb eines Lagerorts wird zuerst die Charge mit dem frühesten MHD ausgebucht.
+
+### Übersicht (Tab „Übersicht“)
+
+- Kennzahlen: vorrätige Produkte, niedrige Bestände, offene Listeneinträge, Ausgaben des Monats.
+- **Nachkaufen empfohlen:** *„Bestand niedrig – Kaffee zur Einkaufsliste hinzufügen?“* **Zur Liste** übernimmt die fehlende Menge.
+- **Läuft bald ab** (Vorwarnzeit einstellbar) mit direktem Ausbuchen.
+- Offene Listen, letzte Einkäufe, meistverbrauchte Produkte.
+
+### Einstellungen (Zahnrad)
+
+| Bereich | Inhalt |
+|---|---|
+| Haushalt & Mitglieder | Name, Einladung, Mitglieder entfernen, Passwort-Links, Haushalt verlassen |
+| Mein Konto | Name, Passwort, Abmelden, Konto löschen |
+| Benachrichtigungen | Push je Gerät aktivieren. Meldung bei niedrigem Bestand. Tägliche Erinnerung mit Uhrzeit |
+| Automatik & KI | Automatisch auf die Liste setzen, Ablauf-Vorwarnzeit, KI-Bonerkennung an/aus |
+| Kategorien | Anlegen, umbenennen, Symbol, Reihenfolge, löschen |
+| Supermärkte | Laufweg (Kategoriereihenfolge) je Markt |
+| Mindestbestände | Alle Mindestbestände in einer Tabelle bearbeiten |
+| Daten & Sicherung | Export JSON (vollständig) und CSV (Excel), CSV-Import, Wiederherstellen. Für den Verwalter der Installation zusätzlich Server-Sicherungen |
+| Datenschutz | Welche Daten wohin gehen |
+
+**CSV-Import** (z. B. für eine Erstinventur in Excel), Semikolon-getrennt:
+
+```
+Produkt;Kategorie;Marke;Barcode;Menge;Einheit;Lagerort;MHD;Mindestbestand;Verpackungsgröße;Verpackungseinheit
+Mineralwasser;Getränke;;;6;Fl;Keller › Regal links;;4;1,5;l
+```
+
+Fehlende Kategorien und Lagerorte (auch Pfade wie `Keller › Regal links`) werden angelegt. Bei vorhandenen Produkten wird der Bestand am angegebenen Ort auf die Menge gesetzt.
+
+### Ohne Netz
+
+Liste, Inventar und Lagerorte bleiben lesbar (letzter Stand). Abhaken, Hinzufügen und Ausbuchen werden gemerkt und automatisch übertragen, sobald wieder Netz da ist (oben erscheint dann ein Hinweis). Jede Änderung wird garantiert nur einmal gebucht. Kassenbon-Erkennung und Barcode-Nachschlagen brauchen eine Verbindung.
+
+### Problemlösung
+
+| Problem | Lösung |
+|---|---|
+| Kamera startet nicht | Seite muss per HTTPS laufen. Kamerazugriff in den Browser-Einstellungen erlauben. Alternativ *Foto* oder *Eintippen* |
+| Barcode wird nicht erkannt | Näher ran, Licht/Taschenlampe, Barcode waagerecht in den Rahmen. Auf iPhones liest die App per Software – etwas Geduld |
+| Bon schlecht erkannt | Ohne KI-Schlüssel nutzt die App lokale Texterkennung: Bon glatt, ohne Schatten, formatfüllend fotografieren. Mit KI-Schlüssel ist die Erkennung deutlich robuster. Alles bleibt vor dem Buchen korrigierbar |
+| Keine Push-Nachrichten | In *Benachrichtigungen* „Test“ drücken. iPhone: App über „Zum Home-Bildschirm“ installieren, iOS ≥ 16.4 |
+| „Nicht genug Bestand“ | Es wird mehr ausgebucht als vorhanden – Bestand ggf. über *Bestand korrigieren* anpassen |

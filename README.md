@@ -1,14 +1,65 @@
-# Familien-Einkauf
+# Vorratsheld
 
-Gemeinsame Einkaufsliste und Vorrat für die Familie – mit Live-Strichcodescanner und Abfrage bei
-Open Food Facts, Open Beauty Facts und Open Products Facts.
+**Einkaufsliste, Haushaltsinventar und Lagerorte in einem System.** Jeder Einkauf, jede Entnahme und jeder Listeneintrag aktualisiert automatisch die anderen Bereiche.
 
-**App öffnen:** https://campo35.github.io/einkauf/
+- **Intelligente Einkaufsliste:** Beim Eintragen wird sofort das Inventar geprüft, z. B. *„Bereits vorhanden – 2 Packungen im Kühlschrank 1.“* oder *„Teilweise vorhanden – 3 von 6 Flaschen. Es fehlen noch 3 Flaschen.“* Die fehlende Menge wird als Kaufmenge vorgeschlagen.
+- **Einkäufe erfassen auf drei Wegen:**
+  - Kassenbon fotografieren (KI oder lokale Texterkennung, Prüfung vor dem Buchen, Schutz vor Doppelerfassung)
+  - Barcode mit der Handykamera scannen (mit Produktdatenbank Open Food Facts)
+  - Manuell eingeben
+- **Lagerorte beliebig verschachtelt**, z. B. Garage → Regal 1 → Schublade B. Ein Produkt kann an mehreren Orten liegen, die Gesamtmenge wird berechnet.
+- **Inventar mit Protokoll:** Jede Bewegung wird festgehalten (Einkauf, Verbrauch, Entnahme, Korrektur, Umlagern, Entsorgung). Negative Bestände und Doppelbuchungen sind technisch ausgeschlossen.
+- **Nachkaufempfehlungen** bei Unterschreiten des Mindestbestands, mit einem Klick übernehmen. Optional wird automatisch nachbestellt, auch per Push-Benachrichtigung.
+- **Für die ganze Familie:**
+  - Gemeinsamer Haushalt per Einladungscode
+  - Live-Synchronisation zwischen allen Geräten
+  - Funktioniert bei Funkloch weiter (Änderungen werden nachgereicht)
+- **Installierbar als App (PWA)** auf Android und iPhone, ohne App-Store.
+- **Eigene Datenhoheit:** Server in Deutschland oder zu Hause, tägliche automatische Datensicherung, Export und Import (JSON/CSV).
 
-Ohne Firebase-Zugangsdaten läuft die App im Demo-Modus (Daten nur auf dem jeweiligen Gerät).
-Einrichtung für die ganze Familie: siehe [ANLEITUNG.md](ANLEITUNG.md).
+## Schnellstart
 
-- `src/` – Quellcode
-- `docs/` – fertig gebaute App (wird von GitHub Pages ausgeliefert)
-- `firestore.rules` – Sicherheitsregeln für Firebase
-- Neu bauen: `npm install`, dann `npm run build`
+```bash
+# Produktionsbetrieb mit eigener Domain und automatischem HTTPS
+cp .env.example .env        # DOMAIN, APP_URL usw. eintragen
+docker compose up -d --build
+```
+
+Danach `https://<deine-domain>` öffnen. Das **erste Konto** wird Verwalter. Alle weiteren Familienmitglieder treten mit dem Einladungscode bei.
+
+Entwicklung (Node.js 22):
+
+```bash
+npm install
+npm run dev          # Server :3000 + Oberfläche :5173 mit Hot Reload
+npm test             # Server-Tests (17)
+npm run test:e2e     # Browser-Tests der 12 QA-Abläufe (Playwright)
+```
+
+## Dokumentation
+
+| Dokument | Inhalt |
+|---|---|
+| [ANLEITUNG.md](ANLEITUNG.md) | Installation (Server, Heimserver, lokal) und Bedienung |
+| [dokumentation/ARCHITEKTUR.md](dokumentation/ARCHITEKTUR.md) | Aufbau, Datenmodell, Schnittstellen, Erweiterbarkeit |
+| [dokumentation/KOSTEN.md](dokumentation/KOSTEN.md) | Laufende Kosten |
+| [dokumentation/DATENSCHUTZ.md](dokumentation/DATENSCHUTZ.md) | DSGVO, Datenflüsse, externe Dienste |
+| [dokumentation/TESTBERICHT.md](dokumentation/TESTBERICHT.md) | Was getestet ist und bekannte Einschränkungen |
+
+## Projektstruktur
+
+```
+server/          Node.js-Server (Express, SQLite)
+  services/      Inventar-Logik, Bonerkennung (KI + OCR), Produktdatenbank, Push, Backup, Export
+  migrations/    Datenbankschema
+client/          Oberfläche (React-PWA)
+shared/          Logik, die Server und App gemeinsam nutzen (Inventarprüfung, Einheiten, Lagerortpfade)
+tests/           Server-Tests (node:test) und Browser-Tests (Playwright)
+deploy/          Caddy-Konfiguration (HTTPS)
+```
+
+## Hinweis zur alten Version
+
+Dieses Repository enthielt vorher den Prototyp „Familien-Einkauf“ (Firebase, GitHub Pages). Er wurde vollständig durch Vorratsheld ersetzt. Vorratsheld braucht einen Server und läuft daher **nicht** auf GitHub Pages. Nach dem Zusammenführen in `main` sollte GitHub Pages unter *Settings → Pages* abgeschaltet werden.
+
+Produktdaten und -bilder stammen von [Open Food Facts](https://world.openfoodfacts.org) (Lizenz ODbL bzw. CC BY-SA).
