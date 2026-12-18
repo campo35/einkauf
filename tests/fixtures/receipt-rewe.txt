@@ -1,0 +1,17 @@
+REWE Markt GmbH
+Musterstr. 12, 12345 Berlin
+UID Nr.: DE123456789
+                         EUR
+MILCH 1,5% 1L            1,09 B
+BANANEN                  1,60 B
+  0,534 kg x  2,99 EUR/kg
+JOGHURT NATUR            1,98 B
+  2 Stk x   0,99
+KAFFEE CREMA 1KG        12,99 B
+Preisvorteil            -2,00 B
+MINERALWASSER 6X1,5L     2,94 A
+PFAND 6x0,25             1,50 A
+--------------------------------
+SUMME            EUR    20,10
+Geg. EC-Cash     EUR    20,10
+Datum: 12.12.2026  Uhrzeit: 18:03:11

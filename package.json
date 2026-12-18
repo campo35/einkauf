@@ -1,17 +1,39 @@
 {
-  "name": "familien-einkauf",
+  "name": "vorratsheld",
   "version": "1.0.0",
-  "description": "Familien-Einkaufsliste mit Vorrat und Live-Strichcodescanner",
+  "description": "Intelligente Einkaufsliste mit Haushaltsinventar, Lagerortverwaltung, Barcode-Scanner und KI-Kassenbonerkennung",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
-    "build": "node build.mjs"
+    "dev": "concurrently -k \"node --watch server/index.js\" \"vite\"",
+    "build": "vite build",
+    "start": "node server/index.js",
+    "test": "node --test --test-concurrency=1 tests/server/*.test.js",
+    "test:e2e": "playwright test --trace off",
+    "admin": "node server/admin.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "dependencies": {
-    "@zxing/library": "^0.21.3",
-    "esbuild": "^0.28.2",
-    "firebase": "^11.10.0"
+    "@anthropic-ai/sdk": "^1.22.0",
+    "@tesseract.js-data/deu": "^1.0.0",
+    "better-sqlite3": "^13.2.0",
+    "express": "^5.3.0",
+    "sharp": "^0.35.6",
+    "tesseract.js": "^7.0.0",
+    "web-push": "^4.0.0",
+    "zod": "^4.6.7"
   },
-  "private": true
+  "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "@zxing/library": "^0.21.3",
+    "concurrently": "^10.1.0",
+    "lucide-react": "^1.94.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^8.4.4"
+  }
 }
