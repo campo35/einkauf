@@ -12,7 +12,7 @@ Stand: 18.12.2026. Alle Tests laufen gegen den **echten Server mit echter SQLite
 | Docker-Image | `docker build` + Container-Start | gebaut. Im Container geprüft: Registrierung, Bon-OCR, Buchung, Backup, Daten nach Neustart erhalten, Sicherheits-Header, Push-Schlüssel |
 | Konfiguration | `docker compose config`, `caddy validate` | gültig |
 
-Eine GitHub-Actions-Pipeline (`.github/workflows/test.yml`) führt Server-Tests, E2E-Tests und den Docker-Build bei jedem Push aus.
+Eine GitHub-Actions-Pipeline (`.github/workflows/test.yml`) führt Server-Tests, E2E-Tests und den Docker-Build bei jedem Push aus. Sie läuft erfolgreich: alle Schritte grün auf einem frischen Ubuntu-Runner.
 
 ## Die 12 geforderten Abläufe
 
