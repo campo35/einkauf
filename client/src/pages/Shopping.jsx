@@ -229,6 +229,7 @@ function ItemSheet({ id, onClose }) {
   const { state, derived } = useApp((s) => ({ state: s.state, derived: s.derived }));
   const it = state.items.find((i) => i.id === id);
   const [f, setF] = useState(() => (it ? { quantity: it.quantity, note: it.note || '', category_id: it.category_id, unit: it.unit } : null));
+  const [force, setForce] = useState(!!it?.force_buy);
   if (!it) return null;
   const check = derived.checks.get(it.id);
   const p = derived.productsById.get(it.product_id);
@@ -246,7 +247,7 @@ function ItemSheet({ id, onClose }) {
       </div>
       {(check.status === 'available' || check.status === 'partial') && (
         <label className="toggle-row">
-          <input type="checkbox" checked={!!it.force_buy} onChange={(e) => save({ force_buy: e.target.checked })} />
+          <input type="checkbox" checked={force} onChange={(e) => { setForce(e.target.checked); save({ force_buy: e.target.checked }); }} />
           <span>{check.status === 'available' ? 'Trotzdem kaufen (bewusst nachkaufen)' : `Volle Menge kaufen (${fmtQty(check.needed, check.unit)} statt ${fmtNum(check.missing)})`}</span>
         </label>
       )}

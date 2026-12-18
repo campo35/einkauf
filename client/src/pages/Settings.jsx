@@ -6,6 +6,18 @@ import { api } from '../api.js';
 import { Field, NumInput, Sheet, confirmDialog, cx, fmtDateTime, Badge } from '../ui.jsx';
 import { fmtNum, unitLabel } from '../../../shared/logic.js';
 
+/** Schalter, der sofort umschaltet und die Änderung im Hintergrund speichert */
+function Toggle({ checked, onChange, disabled, children }) {
+  const [on, setOn] = useState(!!checked);
+  useEffect(() => setOn(!!checked), [checked]);
+  return (
+    <label className="toggle-row">
+      <input type="checkbox" checked={on} disabled={disabled} onChange={(e) => { setOn(e.target.checked); onChange(e.target.checked); }} />
+      <span>{children}</span>
+    </label>
+  );
+}
+
 const SECTIONS = [
   ['household', 'Haushalt & Mitglieder'], ['account', 'Mein Konto'], ['notifications', 'Benachrichtigungen'], ['automation', 'Automatik & KI'],
   ['categories', 'Kategorien'], ['stores', 'Supermärkte'], ['minstock', 'Mindestbestände'], ['locations', 'Lagerorte'], ['data', 'Daten & Sicherung'], ['privacy', 'Datenschutz'],
@@ -148,8 +160,8 @@ function Notifications() {
             : <button className="btn primary block" onClick={enable}><Bell size={18} /> Benachrichtigungen auf diesem Gerät aktivieren</button>}
       </div>
       <div className="card">
-        <label className="toggle-row"><input type="checkbox" checked={s.push_low_stock !== false} onChange={(e) => setS({ push_low_stock: e.target.checked })} /><span>Sofort melden, wenn ein Produkt unter den Mindestbestand fällt</span></label>
-        <label className="toggle-row"><input type="checkbox" checked={!!s.daily_reminder} onChange={(e) => setS({ daily_reminder: e.target.checked })} /><span>Tägliche Erinnerung (niedrige Bestände, ablaufende Produkte)</span></label>
+        <Toggle checked={s.push_low_stock !== false} onChange={(v) => setS({ push_low_stock: v })}>Sofort melden, wenn ein Produkt unter den Mindestbestand fällt</Toggle>
+        <Toggle checked={!!s.daily_reminder} onChange={(v) => setS({ daily_reminder: v })}>Tägliche Erinnerung (niedrige Bestände, ablaufende Produkte)</Toggle>
         {s.daily_reminder && <Field label="Uhrzeit"><select className="input" value={s.reminder_hour ?? 18} onChange={(e) => setS({ reminder_hour: Number(e.target.value) })}>{Array.from({ length: 24 }, (_, h) => <option key={h} value={h}>{String(h).padStart(2, '0')}:00 Uhr</option>)}</select></Field>}
       </div>
     </div>
@@ -163,13 +175,13 @@ function Automation() {
   return (
     <div className="stack">
       <div className="card">
-        <label className="toggle-row"><input type="checkbox" checked={!!hs.auto_add_low_stock} onChange={(e) => setH({ auto_add_low_stock: e.target.checked })} /><span><b>Automatisch nachbestellen</b><br /><small className="muted">Fällt ein Produkt unter den Mindestbestand, wird es ohne Rückfrage auf die erste Einkaufsliste gesetzt. Sonst erscheint eine Empfehlung.</small></span></label>
+        <Toggle checked={!!hs.auto_add_low_stock} onChange={(v) => setH({ auto_add_low_stock: v })}><b>Automatisch nachbestellen</b><br /><small className="muted">Fällt ein Produkt unter den Mindestbestand, wird es ohne Rückfrage auf die erste Einkaufsliste gesetzt. Sonst erscheint eine Empfehlung.</small></Toggle>
         <Field label="Warnung vor Ablauf (Tage vorher)"><NumInput value={hs.expiry_days ?? 3} onChange={(v) => setH({ expiry_days: v ?? 3 })} /></Field>
       </div>
       <div className="card">
         <h3>KI-Kassenbonerkennung</h3>
         <p className="small">Server-Status: {state.ai_receipts ? <Badge kind="ok">verfügbar</Badge> : <Badge>nicht eingerichtet – lokale OCR wird genutzt</Badge>}</p>
-        <label className="toggle-row"><input type="checkbox" checked={hs.ai_receipts !== false} disabled={!state.ai_receipts} onChange={(e) => setH({ ai_receipts: e.target.checked })} /><span>KI für Kassenbons verwenden (Fotos werden zur Auswertung an Anthropic übertragen)</span></label>
+        <Toggle checked={hs.ai_receipts !== false} disabled={!state.ai_receipts} onChange={(v) => setH({ ai_receipts: v })}>KI für Kassenbons verwenden (Fotos werden zur Auswertung an Anthropic übertragen)</Toggle>
       </div>
     </div>
   );
