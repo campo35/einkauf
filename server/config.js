@@ -17,6 +17,8 @@ export const config = {
   secureCookies: bool(env.SECURE_COOKIES, (env.APP_URL || '').startsWith('https://')),
   sessionDays: Number(env.SESSION_DAYS || 60),
   trustProxy: bool(env.TRUST_PROXY, true),
+  // Anmelde-/Registrierungsversuche je IP bzw. E-Mail pro 15 Minuten (Schutz vor Passwort-Raten)
+  loginRateLimit: Math.max(1, Number(env.LOGIN_RATE_LIMIT) || 10),
   // KI-Kassenbonerkennung (Claude). Ohne Schlüssel wird lokale OCR (Tesseract) verwendet.
   anthropicApiKey: env.ANTHROPIC_API_KEY || '',
   claudeBaseUrl: env.CLAUDE_BASE_URL || undefined,

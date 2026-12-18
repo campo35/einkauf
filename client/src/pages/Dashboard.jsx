@@ -45,7 +45,7 @@ export default function Dashboard() {
               return (
                 <li key={r.product_id} className="rec-row" data-testid="recommendation">
                   <ProductThumb product={p} size={36} />
-                  <a className="grow" href={`#/product/${p.id}`}><b>{p.name}</b><div className="small muted">Bestand niedrig – {fmtQty(r.total, p.unit)} von mind. {fmtQty(r.min_stock, p.unit)}</div></a>
+                  <a className="grow" href={`#/product/${p.id}`}>{r.on_list ? <b>{p.name}</b> : <b>Bestand niedrig – {p.name} zur Einkaufsliste hinzufügen?</b>}<div className="small muted">Noch {fmtQty(r.total, p.unit)}, Mindestbestand {fmtQty(r.min_stock, p.unit)}</div></a>
                   {r.on_list ? <Badge kind="ok">auf der Liste</Badge> : <button className="btn primary small" onClick={() => addRec(p.id)}>Zur Liste</button>}
                 </li>
               );

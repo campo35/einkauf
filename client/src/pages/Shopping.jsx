@@ -250,7 +250,7 @@ function ItemSheet({ id, onClose }) {
           <span>{check.status === 'available' ? 'Trotzdem kaufen (bewusst nachkaufen)' : `Volle Menge kaufen (${fmtQty(check.needed, check.unit)} statt ${fmtNum(check.missing)})`}</span>
         </label>
       )}
-      <Field label="Benötigte Menge"><Stepper value={f.quantity} onChange={(v) => setF({ ...f, quantity: v || 1 })} min={1} unit={p ? p.unit : f.unit} /></Field>
+      <Field label="Benötigte Menge" group><Stepper value={f.quantity} onChange={(v) => setF({ ...f, quantity: v || 1 })} min={1} unit={p ? p.unit : f.unit} /></Field>
       {!p && <Field label="Einheit"><UnitSelect value={f.unit} onChange={(v) => setF({ ...f, unit: v })} /></Field>}
       <Field label="Notiz"><input className="input" value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} placeholder="z. B. laktosefrei" /></Field>
       <Field label="Kategorie"><CategorySelect value={f.category_id} onChange={(v) => setF({ ...f, category_id: v })} /></Field>
@@ -333,7 +333,7 @@ function RecsSheet({ list, recs, onClose }) {
           return (
             <li key={r.product_id} className="rec-row">
               <ProductThumb product={p} size={36} />
-              <div className="grow"><b>Bestand niedrig – {p.name}</b><div className="small muted">Aktuell {fmtQty(r.total, p.unit)}, Mindestbestand {fmtQty(r.min_stock, p.unit)}</div></div>
+              <div className="grow"><b>Bestand niedrig – {p.name} zur Einkaufsliste hinzufügen?</b><div className="small muted">Aktuell {fmtQty(r.total, p.unit)}, Mindestbestand {fmtQty(r.min_stock, p.unit)}</div></div>
               <button className="btn small" onClick={() => snooze(p.id)}>Später</button>
               <button className="btn primary small" onClick={() => addOne(p.id)}>Zur Liste</button>
             </li>

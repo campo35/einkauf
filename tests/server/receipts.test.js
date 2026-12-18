@@ -19,7 +19,7 @@ test('Bon per OCR: erkennen, zuordnen, bestätigen, Inventar aktualisieren, Dopp
   try {
     const { a, st } = await setupHousehold(srv.base);
     const fridge = st.locations.find((l) => l.kind === 'fridge').id;
-    const milk = (await a.post('/api/products', { name: 'Milch', unit: 'Pck', quantity: 1, location_id: fridge })).data;
+    const milk = (await a.post('/api/products', { name: 'Milch', unit: 'Pck', quantity: 1, location_id: fridge, initial_type: 'correction' })).data;
     await a.post(`/api/lists/${st.lists[0].id}/items`, { name: 'Milch', quantity: 2 });
     await a.post(`/api/lists/${st.lists[0].id}/items`, { name: 'Kaffee' });
 

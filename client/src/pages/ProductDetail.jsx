@@ -145,7 +145,7 @@ export function StockAddSheet({ product, onClose }) {
   return (
     <Sheet title={`${product.name} hinzufügen`} onClose={onClose} footer={<button className="btn primary" disabled={busy || !f.location_id || !f.quantity} onClick={save}>Buchen</button>}>
       <div className="seg">{[['purchase', 'Einkauf'], ['correction', 'Korrektur/Fund']].map(([k, v]) => <button key={k} className={cx(f.type === k && 'on')} onClick={() => setF({ ...f, type: k })}>{v}</button>)}</div>
-      <Field label="Menge"><Stepper value={f.quantity} onChange={(v) => setF({ ...f, quantity: v || 1 })} min={0} unit={product.unit} /></Field>
+      <Field label="Menge" group><Stepper value={f.quantity} onChange={(v) => setF({ ...f, quantity: v || 1 })} min={0} unit={product.unit} /></Field>
       <Field label="Lagerort"><LocationSelect value={f.location_id} onChange={(v) => setF({ ...f, location_id: v })} /></Field>
       <Field label="Mindesthaltbarkeit"><input className="input" type="date" value={f.best_before || ''} onChange={(e) => setF({ ...f, best_before: e.target.value || null })} /></Field>
       {f.type === 'purchase' && <Field label="Preis je Einheit (€)"><NumInput value={f.unit_price} onChange={(v) => setF({ ...f, unit_price: v })} placeholder="optional" /></Field>}
@@ -163,7 +163,7 @@ function MoveSheet({ product, lot, onClose }) {
   return (
     <Sheet title="Umlagern" onClose={onClose} footer={<button className="btn primary" disabled={!to || !qty} onClick={save}>Verschieben</button>}>
       <p>Von <b>{derived.paths[lot.location_id]}</b> ({fmtQty(lot.quantity, product.unit)}{lot.best_before ? `, MHD ${fmtDate(lot.best_before)}` : ''})</p>
-      <Field label="Menge"><Stepper value={qty} onChange={(v) => setQty(Math.min(lot.quantity, v || 0))} unit={product.unit} /></Field>
+      <Field label="Menge" group><Stepper value={qty} onChange={(v) => setQty(Math.min(lot.quantity, v || 0))} unit={product.unit} /></Field>
       <Field label="Nach"><LocationSelect value={to} onChange={setTo} exclude={new Set([lot.location_id])} /></Field>
     </Sheet>
   );
@@ -179,7 +179,7 @@ function SetSheet({ product, lot, onClose }) {
   return (
     <Sheet title="Bestand korrigieren" onClose={onClose} footer={<button className="btn primary" onClick={save}>Übernehmen</button>}>
       <p>Tatsächliche Menge in <b>{derived.paths[lot.location_id]}</b> (bisher {fmtQty(atLoc, product.unit)}). Die Differenz wird als Korrektur protokolliert.</p>
-      <Field label="Neue Menge"><Stepper value={qty} onChange={(v) => setQty(v ?? 0)} unit={product.unit} /></Field>
+      <Field label="Neue Menge" group><Stepper value={qty} onChange={(v) => setQty(v ?? 0)} unit={product.unit} /></Field>
     </Sheet>
   );
 }

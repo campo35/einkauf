@@ -128,7 +128,7 @@ function ReceiptReview({ draft, onDone }) {
                 <label className="row gap-s"><input type="checkbox" checked={r.include} onChange={(e) => upd(i, { include: e.target.checked })} aria-label={`${r.raw_text} übernehmen`} /> <code className="raw">{r.raw_text}</code></label>
                 {r.include && statusBadge}
               </div>
-              {r.already_booked && <p className="small warn-text">Bereits heute über Liste/Scanner gebucht ({r.already_booked}) – deshalb abgewählt.</p>}
+              {r.already_booked && <p className="small warn-text">Bereits kürzlich über Liste, Scanner oder manuell gebucht ({r.already_booked}) – deshalb abgewählt.</p>}
               {r.include && (
                 <div className="receipt-grid">
                   <Field label="Produkt" className="span2">
@@ -270,7 +270,7 @@ function BarcodeCapture() {
                 <li key={b.product_id}>
                   <div className="row gap"><ProductThumb product={p} size={36} /><b className="grow">{p?.name}</b><button className="icon-btn" aria-label="Entfernen" onClick={() => setBasket(basket.filter((_, j) => j !== i))}><Trash2 size={18} /></button></div>
                   <div className="checkout-grid">
-                    <Field label="Menge"><Stepper value={b.quantity} onChange={(v) => upd({ quantity: v || 1 })} min={1} unit={p?.unit} /></Field>
+                    <Field label="Menge" group><Stepper value={b.quantity} onChange={(v) => upd({ quantity: v || 1 })} min={1} unit={p?.unit} /></Field>
                     <Field label="Lagerort"><LocationSelect value={b.location_id} onChange={(v) => upd({ location_id: v })} /></Field>
                     <Field label="Preis/Einheit €"><NumInput value={b.unit_price} onChange={(v) => upd({ unit_price: v })} placeholder="optional" /></Field>
                     <Field label="MHD"><input className="input" type="date" value={b.best_before || ''} onChange={(e) => upd({ best_before: e.target.value || null })} /></Field>
@@ -337,13 +337,13 @@ export function ConsumeSheet({ product, lotId, onClose, defaultType = 'consume' 
     <Sheet title={`${product.name} ausbuchen`} onClose={onClose} footer={<button className="btn primary" disabled={busy || (!lotId && locs.length > 1 && !loc)} onClick={submit}>Ausbuchen</button>}>
       <div className="seg">{[['consume', 'Verbraucht'], ['remove', 'Entnommen'], ['discard', 'Entsorgt']].map(([k, v]) => <button key={k} className={cx(type === k && 'on')} onClick={() => setType(k)}>{v}</button>)}</div>
       {!lotId && locs.length > 1 && (
-        <Field label="Von welchem Lagerort?">
+        <Field label="Von welchem Lagerort?" group>
           <div className="loc-choices">
             {locs.map((l) => <button key={l.location_id} className={cx('choice', loc === l.location_id && 'on')} onClick={() => setLoc(l.location_id)}>{derived.paths[l.location_id]} <small>{fmtQty(l.quantity, product.unit)}</small></button>)}
           </div>
         </Field>
       )}
-      <Field label="Menge"><div className="row gap-s"><Stepper value={qty} onChange={(v) => setQty(v || 0)} step={inputUnit === product.unit ? 1 : 50} />
+      <Field label="Menge" group><div className="row gap-s"><Stepper value={qty} onChange={(v) => setQty(v || 0)} step={inputUnit === product.unit ? 1 : 50} />
         {canConvert && <select className="input narrow" value={inputUnit} onChange={(e) => { setInputUnit(e.target.value); setQty(e.target.value === product.unit ? 1 : Math.min(product.package_size, 100)); }} aria-label="Einheit">
           <option value={product.unit}>{unitLabel(product.unit, 2)}</option><option value={product.package_unit}>{product.package_unit}</option></select>}
         {!canConvert && <span>{unitLabel(product.unit, qty)}</span>}
@@ -392,7 +392,7 @@ function ManualCapture() {
             <div className="row gap"><ProductThumb product={existing} /><div className="grow"><b>{existing.name}</b><div className="small muted">Vorhandenes Produkt – Bestand wird erhöht.</div></div><button type="button" className="btn small" onClick={() => setExisting(null)}>Anderes</button></div>
             <StockLines product={existing} />
             <div className="form-grid">
-              <Field label="Menge"><Stepper value={stock.quantity} onChange={(v) => setStock({ ...stock, quantity: v || 1 })} min={0} unit={existing.unit} /></Field>
+              <Field label="Menge" group><Stepper value={stock.quantity} onChange={(v) => setStock({ ...stock, quantity: v || 1 })} min={0} unit={existing.unit} /></Field>
               <Field label="Lagerort"><LocationSelect value={stock.location_id ?? existing.default_location_id} onChange={(v) => setStock({ ...stock, location_id: v })} /></Field>
               <Field label="Mindesthaltbarkeit"><input className="input" type="date" value={stock.best_before || ''} onChange={(e) => setStock({ ...stock, best_before: e.target.value || null })} /></Field>
               <Field label="Preis je Einheit (€)"><NumInput value={stock.unit_price} onChange={(v) => setStock({ ...stock, unit_price: v })} placeholder="optional" /></Field>

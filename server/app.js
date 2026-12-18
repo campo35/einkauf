@@ -23,7 +23,7 @@ export function createApp(config, deps = {}) {
   const push = createPush(db, config);
   const backups = createBackups(db, config);
   const sessions = createSessions(db, config);
-  const limitLogin = createRateLimiter({ max: 10 });
+  const limitLogin = createRateLimiter({ max: config.loginRateLimit || 10 });
   const lookup = deps.lookupBarcode || ((code) => lookupBarcode(code, { enabled: config.productLookup }));
 
   const app = express();

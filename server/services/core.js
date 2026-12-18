@@ -188,8 +188,10 @@ export function createCore(db) {
     if (b.quantity !== undefined && b.quantity !== null && b.quantity !== '' && Number(b.quantity) > 0) {
       const loc = b.location_id || f.default_location_id;
       if (!loc) throw bad('Bitte einen Lagerort für den Bestand wählen.');
-      add(hid, uid, { product_id: id, location_id: loc, quantity: b.quantity, best_before: b.best_before, type: b.initial_type === 'correction' ? 'correction' : 'purchase', unit_price: b.unit_price, note: 'Manuell erfasst' });
       if (!f.default_location_id) st('UPDATE products SET default_location_id = ? WHERE id = ?').run(loc, id);
+      if (b.initial_type === 'correction') add(hid, uid, { product_id: id, location_id: loc, quantity: b.quantity, best_before: b.best_before, type: 'correction', note: 'Anfangsbestand' });
+      // Als Einkauf buchen, damit Preis, Einkaufsdatum und Historie vollständig sind
+      else bookPurchase(hid, uid, { source: 'manual', store_name: b.store_name, items: [{ product_id: id, quantity: b.quantity, location_id: loc, best_before: b.best_before, unit_price: b.unit_price }] });
     }
     linkOpenItems(hid, id);
     return S.product.get(id, hid);

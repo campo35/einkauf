@@ -27,13 +27,16 @@ export function Sheet({ title, onClose, children, footer, wide }) {
   );
 }
 
-export function Field({ label, hint, children, className }) {
+export function Field({ label, hint, children, className, group }) {
+  // Felder mit mehreren Knöpfen (Auswahlraster, Mengen-Stepper) sind eine Gruppe statt eines <label>,
+  // sonst übernimmt der erste Knopf den gesamten Beschriftungstext als zugänglichen Namen.
+  const Tag = group ? 'div' : 'label';
   return (
-    <label className={cx('field', className)}>
+    <Tag className={cx('field', className)} {...(group ? { role: 'group', 'aria-label': label } : {})}>
       {label && <span className="field-label">{label}</span>}
       {children}
       {hint && <span className="field-hint">{hint}</span>}
-    </label>
+    </Tag>
   );
 }
 

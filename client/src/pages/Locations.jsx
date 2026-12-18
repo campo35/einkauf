@@ -45,7 +45,7 @@ export default function Locations({ id }) {
             <span className="grow">{l.name}</span>
             {counts.get(l.id) > 0 && <span className="count">{counts.get(l.id)}</span>}
           </button>
-          <button className="icon-btn tiny" onClick={() => setSheet({ t: 'new', parent: l.id })} aria-label={`Unterort in ${l.name} anlegen`}><Plus size={18} /></button>
+          <button className="icon-btn tiny" onClick={() => { setOpen((o) => new Set(o).add(l.id)); setSheet({ t: 'new', parent: l.id }); }} aria-label={`Unterort in ${l.name} anlegen`}><Plus size={18} /></button>
         </div>
         {isOpen && ch.length > 0 && <ul className="tree">{ch.map((c) => <Node key={c.id} l={c} depth={depth + 1} />)}</ul>}
       </li>
@@ -145,7 +145,7 @@ function LocationForm({ loc, parent, onClose }) {
     <Sheet title={loc ? 'Lagerort bearbeiten' : 'Neuer Lagerort'} onClose={onClose}
       footer={<>{loc && <button className="btn ghost danger-text" onClick={del}><Trash2 size={18} /> Löschen</button>}<button className="btn primary" disabled={!f.name.trim()} onClick={save}>Speichern</button></>}>
       <Field label="Name"><input className="input" autoFocus value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="z. B. Regal links, Schublade B" /></Field>
-      <Field label="Art">
+      <Field label="Art" group>
         <div className="kind-grid">
           {Object.entries(LOCATION_KINDS).map(([k, v]) => <button type="button" key={k} className={cx('choice', f.kind === k && 'on')} onClick={() => setF({ ...f, kind: k })}>{v.icon} {v.label}</button>)}
         </div>
