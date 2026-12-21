@@ -1,85 +1,23 @@
 <!doctype html>
 <html lang="de">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>Familien-Einkauf – eingestellt</title>
-<link rel="icon" href="icon.svg">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#e2462b">
-<style>
-  :root { color-scheme: light dark; --a: #e2462b; }
-  body { font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 24px 16px 48px; }
-  main { max-width: 34rem; margin: 0 auto; }
-  h1 { font-size: 1.5rem; margin: 0 0 .5rem; }
-  h2 { font-size: 1.1rem; margin: 2rem 0 .5rem; }
-  .card { border: 1px solid color-mix(in srgb, currentColor 18%, transparent); border-radius: 12px; padding: 16px; margin-top: 16px; }
-  button, .btn { display: inline-block; background: var(--a); color: #fff; border: 0; border-radius: 10px; padding: 12px 16px; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; margin: 4px 8px 4px 0; }
-  .btn.ghost { background: transparent; color: inherit; border: 1px solid currentColor; }
-  ul { padding-left: 1.2rem; }
-  small, .muted { opacity: .75; }
-</style>
-</head>
-<body>
-<main>
-  <h1>Diese App ist eingestellt</h1>
-  <p>„Familien-Einkauf“ war eine erste Testversion. Sie wurde durch <strong>Vorratsheld</strong> ersetzt: Einkaufsliste, Vorrat mit Lagerorten, Barcode-Scanner und Kassenbon-Erkennung, gemeinsam für die ganze Familie.</p>
-  <p>Vorratsheld läuft auf einem eigenen Rechner bzw. Server und nicht mehr auf dieser Seite. Wie man es kostenlos auf dem eigenen PC startet, steht in der Anleitung.</p>
-  <p><a class="btn" href="https://github.com/campo35/einkauf/blob/main/ANLEITUNG.md#a3-lokaler-testbetrieb-auf-dem-eigenen-pc-kostenlos">Zur Anleitung</a></p>
-
-  <section id="old" class="card" hidden>
-    <h2 style="margin-top:0">Deine Daten aus der alten App</h2>
-    <p id="summary"></p>
-    <p><button id="csv">Vorrat als CSV herunterladen</button><button id="json" class="btn ghost">Alles als JSON</button></p>
-    <p class="muted"><small>Die CSV-Datei kannst du in Vorratsheld unter <em>Einstellungen → Daten &amp; Sicherung → CSV importieren</em> einlesen. Alle Artikel landen im Lagerort „Vorrat“ und lassen sich danach umsortieren.</small></p>
-    <div id="listbox" hidden>
-      <h2>Deine alte Einkaufsliste</h2>
-      <ul id="list"></ul>
-    </div>
-  </section>
-  <p id="none" class="muted" hidden><small>Auf diesem Gerät sind keine Daten der alten App gespeichert.</small></p>
-</main>
-<script>
-(function () {
-  if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { r.update(); }); });
-  var data = null;
-  try { data = JSON.parse(localStorage.getItem('fe-demo-v1')); } catch (e) { data = null; }
-  var stock = data && data.stock ? Object.keys(data.stock).map(function (k) { return Object.assign({ id: k }, data.stock[k]); }).filter(function (s) { return typeof s.name === 'string' && s.name.trim(); }) : [];
-  var list = data && data.list ? Object.keys(data.list).map(function (k) { return data.list[k]; }).filter(function (s) { return typeof s.name === 'string' && s.name.trim(); }) : [];
-  if (!stock.length && !list.length) { document.getElementById('none').hidden = false; return; }
-  document.getElementById('old').hidden = false;
-  document.getElementById('summary').textContent = 'Auf diesem Gerät sind noch ' + stock.length + ' Vorratsartikel und ' + list.length + ' Einträge auf der Einkaufsliste gespeichert.';
-
-  var codes = {};
-  Object.keys((data && data.codes) || {}).forEach(function (code) { var c = data.codes[code]; if (c && c.key && /^\d{8,14}$/.test(code) && !codes[c.key]) codes[c.key] = code; });
-  var UNITS = ['Stk','Pck','Fl','Dose','Glas','Becher','Beutel','Tüte','Kiste','Rolle','Tube','Bund','Tafel','kg','g','l','ml'];
-  function num(v) { v = Number(v) || 0; return String(Math.round(v * 1000) / 1000).replace('.', ','); }
-  function cell(v) { v = String(v == null ? '' : v); return /[";\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
-  function save(name, type, text) {
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([text], { type: type }));
-    a.download = name; document.body.appendChild(a); a.click();
-    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-  }
-  document.getElementById('csv').onclick = function () {
-    var rows = [['Produkt', 'Barcode', 'Menge', 'Einheit', 'Lagerort', 'Mindestbestand']];
-    stock.forEach(function (s) {
-      var unit = UNITS.indexOf(s.unit) >= 0 ? s.unit : 'Stk';
-      rows.push([s.name.trim(), codes[s.id] || '', num(s.qty), unit, 'Vorrat', s.min ? num(s.min) : '']);
-    });
-    save('familien-einkauf-vorrat.csv', 'text/csv;charset=utf-8', '\ufeff' + rows.map(function (r) { return r.map(cell).join(';'); }).join('\r\n') + '\r\n');
-  };
-  document.getElementById('json').onclick = function () {
-    save('familien-einkauf-daten.json', 'application/json', JSON.stringify(data, null, 2));
-  };
-  if (list.length) {
-    document.getElementById('listbox').hidden = false;
-    var ul = document.getElementById('list');
-    list.forEach(function (i) { var li = document.createElement('li'); li.textContent = (i.qty ? num(i.qty) + ' ' + (i.unit || '') + ' ' : '') + i.name; ul.appendChild(li); });
-  }
-})();
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0f766e" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Vorratsheld" />
+    <meta name="description" content="Einkaufsliste, Haushaltsinventar und Lagerorte – automatisch abgeglichen." />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icon-180.png" />
+    <title>Vorratsheld</title>
+    <script type="module" crossorigin src="./assets/index-DKBFozbY.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-o4QXNPut.css">
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>Bitte JavaScript aktivieren.</noscript>
+  </body>
 </html>
