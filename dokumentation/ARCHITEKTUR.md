@@ -27,6 +27,38 @@
 | Server-Sent Events | Einfache, robuste Live-Synchronisation über HTTP. Bei Verbindungsabbruch lädt der Client den Stand neu (ETag) |
 | Gemeinsames Modul `shared/logic.js` | Inventarprüfung, Einheiten und Lagerortpfade sind auf Server und Handy identisch. Die Anzeige auf der Liste stimmt also immer mit der Buchungslogik überein |
 
+## Handy-Modus (ohne Server)
+
+```
+ Handy / Browser (dieselbe React-PWA, gebaut mit `vite build --mode handy`)
+ ┌──────────────────────────────────────────────────────────────────────────────┐
+ │ Oberfläche ── /api/* ──▶ lokaler Router (client/src/local/router.js)         │
+ │                          └ dieselben Routen wie der Server (householdRoutes.js) │
+ │                            └ derselbe Fachkern (core.js, receipts.js, transfer.js)│
+ │                              └ SQLite als WebAssembly (sql.js) über einen      │
+ │                                better-sqlite3-kompatiblen Adapter             │
+ │                                └ nach jeder Änderung vollständig in IndexedDB  │
+ │ Texterkennung: Tesseract im Browser (Dateien unter ocr/, offline gespeichert) │
+ │ Service Worker: komplette App offline                                        │
+ └──────────────────────────────────────────────────────────────────────────────┘
+   GitHub Pages liefert nur Dateien aus. Open Food Facts wird direkt vom Handy abgefragt.
+```
+
+**Entscheidungen:**
+- **Kein zweiter Code für die Fachlogik:** Die Routen für Inventar, Listen, Einkäufe, Bons und Export liegen in `server/householdRoutes.js` und werden vom Server (Express) und im Handy-Modus (eigener Router mit Express-kompatibler Schnittstelle) registriert.
+  - Node-spezifische Teile werden beim Bauen durch Browser-Fassungen ersetzt (`client/src/local/shims/`):
+    - `db.js`: IDs und SHA-256
+    - `ocr.js`: Bildaufbereitung per Canvas, Tesseract im Browser
+    - `receiptAi.js`: keine KI
+  - Die gesamte Server-Testsuite läuft zusätzlich mit der Browser-Datenbank (`npm run test:sqljs`).
+- **Speicherung:**
+  - Jede Anfrage läuft unter einer Sperre über alle Tabs (Web Locks).
+  - Hat ein anderer Tab inzwischen gespeichert (Generationsnummer), wird zuerst neu geladen.
+  - Ändert eine Anfrage Daten, wird die ganze Datenbankdatei in IndexedDB geschrieben (Haltbarkeit „strict“), **bevor** die Antwort an die Oberfläche geht.
+  - Schlägt das Speichern fehl (z. B. Speicher voll), wird der letzte gespeicherte Stand wiederhergestellt und ein Fehler gemeldet. Die Änderung gilt dann als nicht erfolgt.
+  - Andere Tabs werden per BroadcastChannel benachrichtigt.
+- **Gleiche Schutzmechanismen wie auf dem Server:** Transaktionen, `CHECK`-Regeln gegen negative Bestände, Idempotenz-Schlüssel, Bon-Duplikatschutz.
+
 ## Datenmodell (server/migrations/001_init.sql)
 
 | Tabelle | Zweck |

@@ -1,5 +1,6 @@
 node_modules
 dist
+dist-handy
 data
 .e2e-data
 test-results

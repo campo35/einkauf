@@ -1,6 +1,6 @@
 # Testbericht und bekannte Einschränkungen
 
-Stand: 18.12.2026. Alle Tests laufen gegen den **echten Server mit echter SQLite-Datenbank**, ohne Attrappen der eigenen Logik. Simuliert wurden nur Dinge außerhalb der App: die Handykamera (Video mit Barcode) und, mangels API-Schlüssel, der Claude-Server (lokaler Nachbau der API-Antwort).
+Stand: 21.12.2026. Alle Tests laufen gegen den **echten Server mit echter SQLite-Datenbank**, ohne Attrappen der eigenen Logik. Simuliert wurden nur Dinge außerhalb der App: die Handykamera (Video mit Barcode) und, mangels API-Schlüssel, der Claude-Server (lokaler Nachbau der API-Antwort).
 
 ## Automatisierte Tests
 
@@ -11,8 +11,18 @@ Stand: 18.12.2026. Alle Tests laufen gegen den **echten Server mit echter SQLite
 | Browser-E2E ohne Produktdatenbank | `E2E_OFFLINE=1 npm run test:e2e` | 9 bestanden, 1 übersprungen (Open-Food-Facts-Test) |
 | Docker-Image | `docker build` + Container-Start | gebaut. Im Container geprüft: Registrierung, Bon-OCR, Buchung, Backup, Daten nach Neustart erhalten, Sicherheits-Header, Push-Schlüssel |
 | Konfiguration | `docker compose config`, `caddy validate` | gültig |
+| **Handy-Modus:** Server-Tests mit der Browser-Datenbank (sql.js/WebAssembly über denselben Adapter wie im Browser) | `npm run test:sqljs` | **17 / 17 bestanden** |
+| **Handy-Modus:** Browser-E2E ohne Server (App wie auf GitHub Pages unter `/einkauf/` ausgeliefert) | `npx playwright test -c playwright.handy.config.js` | **14 bestanden, 1 übersprungen** (Familien-Synchronisation gibt es nur im Server-Betrieb). Stabilität: 4 × 3 Wiederholungen der ganzen Suite = 168 Läufe ohne Fehler |
 
-Eine GitHub-Actions-Pipeline (`.github/workflows/test.yml`) führt Server-Tests, E2E-Tests und den Docker-Build bei jedem Push aus. Sie läuft erfolgreich: alle Schritte grün auf einem frischen Ubuntu-Runner.
+Die Abläufe 1–11 laufen im Handy-Modus mit denselben Tests wie im Server-Betrieb: Kassenbon-Texterkennung im Browser, Barcode per Kamera, Liste mit exakten Meldungen, Einkauf, Verbrauch, Lagerorte, Export/Import. Zusätzlich gibt es handy-spezifische Tests (`tests/e2e/handy.spec.js`):
+- Daten bleiben nach Neustart erhalten.
+- Ein zweites Fenster sieht Änderungen sofort.
+- Start und Bedienung ohne Internet.
+- Sicherung herunterladen und auf einem neuen Gerät wiederherstellen.
+- Simulierter Speicherfehler: Die Änderung wird nicht übernommen und gemeldet.
+- Übernahme der Daten aus der alten „Familien-Einkauf“-App.
+
+Eine GitHub-Actions-Pipeline (`.github/workflows/test.yml`) führt Server-Tests, E2E-Tests (beide Betriebsarten) und den Docker-Build bei jedem Push aus. Auf `main` veröffentlicht sie danach den Handy-Modus auf GitHub Pages. Sie läuft erfolgreich: alle Schritte grün auf einem frischen Ubuntu-Runner.
 
 ## Die 12 geforderten Abläufe
 
@@ -87,9 +97,21 @@ Weitere geprüfte Punkte:
 12. **Spracheingabe** funktioniert nur in Browsern mit Web-Speech-API (Chrome, Edge, Safari). In Firefox ist sie nicht verfügbar.
 13. **Skalierung:** ein Serverprozess mit SQLite, ausgelegt für Familien und kleine Gruppen (Hunderte Haushalte). Kein horizontales Skalieren.
 14. **Erweiterungen** (MHD-Erkennung per Foto, Verbrauchsprognosen, Rezeptvorschläge, Preisverlaufsdiagramme) sind **nicht** umgesetzt. Den Stand je Punkt zeigt [ARCHITEKTUR.md](ARCHITEKTUR.md#erweiterbarkeit).
-15. **GitHub Pages:** Die frühere Version war unter `campo35.github.io/einkauf` (Branch `gh-pages`) veröffentlicht. Vorratsheld braucht einen Server und kann dort nicht laufen. An ihrer Stelle steht jetzt eine Hinweisseite:
-    - Sie verweist auf Vorratsheld.
-    - Sie bietet die noch im Browser gespeicherten Daten der alten App zum Herunterladen an: als CSV, direkt in Vorratsheld importierbar, und als JSON.
-    - Der Offline-Cache der alten App wird dabei geleert.
+15. **GitHub Pages:** Unter `campo35.github.io/einkauf` (Branch `gh-pages`) lief früher der Prototyp „Familien-Einkauf“. Jetzt läuft dort der Handy-Modus von Vorratsheld. Er wird von GitHub Actions nach erfolgreichen Tests auf `main` veröffentlicht. Der Verlauf von `gh-pages` (alte App, Hinweisseite) bleibt erhalten.
 
-    Getestet wurde in Chromium mit installiertem alten Service Worker und Beispieldaten. GitHub Pages selbst lässt sich nur in den Repository-Einstellungen abschalten. Das ist optional, sobald niemand mehr alte Daten herunterladen muss.
+**Handy-Modus (ohne Server)**
+
+16. **Nicht auf echten Handys getestet.** Getestet ist Chromium mit Pixel-7-Emulation, Service Worker, IndexedDB und simulierter Kamera.
+    - Nicht geprüft sind Safari auf dem iPhone (Speicherung, Installation, Kamera, Texterkennung) und echte Android-Geräte.
+    - Die Texterkennung im Browser lädt beim ersten Bon ca. 5 MB. Auf älteren Handys kann ein Bon 10–30 Sekunden dauern.
+17. **Daten nur auf einem Gerät.** Es gibt keinen Abgleich zwischen Geräten und keine automatische Sicherung außerhalb des Handys.
+    - Gefahren: Löscht der Browser die Website-Daten (manuell, durch „Verlauf löschen“ oder bei Speichermangel), sind die Daten weg, sofern keine Sicherung existiert.
+    - Die App bittet den Browser um dauerhaften Speicher und erinnert alle 14 Tage an eine Sicherung.
+    - Auf dem iPhone sind Safari und die installierte App getrennte Speicher.
+18. **Im Handy-Modus nicht verfügbar:**
+    - Konten und Familien-Haushalt
+    - Abgleich zwischen Geräten
+    - Push-Benachrichtigungen
+    - KI-Bonerkennung
+    - automatische Sicherungen
+19. **Übernahme der alten App:** Getestet mit nachgebildeten Daten im Speicherformat der alten App (Demo-Modus). Echte Altdaten eines Handys wurden nicht geprüft.

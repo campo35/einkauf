@@ -13,8 +13,44 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - name: Server-Tests mit der Browser-Datenbank (Handy-Modus)
+        run: npm run test:sqljs
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
         env:
           E2E_OFFLINE: "1"  # keine Abhängigkeit von der externen Produktdatenbank in CI
+      - name: E2E-Tests Handy-Modus (ohne Server)
+        run: npx playwright test -c playwright.handy.config.js --trace off
+        env:
+          E2E_OFFLINE: "1"
       - run: docker build -t vorratsheld:ci .
+
+  # Handy-Modus auf GitHub Pages veröffentlichen (kostenlos, ohne Server), nur wenn alle Tests auf main grün sind
+  pages:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: pages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build:handy
+      - name: In den Branch gh-pages übernehmen (Verlauf bleibt erhalten)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin gh-pages
+          git worktree add ../pages FETCH_HEAD
+          cd ../pages
+          git rm -rq --ignore-unmatch .
+          cp -r "$GITHUB_WORKSPACE/dist-handy/." .
+          git add -A
+          if git diff --cached --quiet; then echo "Keine Änderungen."; exit 0; fi
+          git commit -qm "Handy-Modus veröffentlichen (${GITHUB_SHA::7})"
+          git push origin HEAD:gh-pages

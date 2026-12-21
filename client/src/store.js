@@ -2,6 +2,7 @@
 // berechnet daraus alle abgeleiteten Werte (Gesamtbestände, Lagerortpfade, Listenprüfung, Empfehlungen).
 import { useSyncExternalStore } from 'react';
 import { api, ApiError, flushOutbox, outbox } from './api.js';
+import { HANDY } from './mode.js';
 import { stockSummary, locationPaths, checkShoppingItem, lowStock, expiryState } from '../../shared/logic.js';
 
 let snapshot = { status: 'loading', state: null, online: navigator.onLine, pending: outbox.read().length, config: null, toast: null };
@@ -36,7 +37,8 @@ export function refresh() {
         set({ status: 'ready', state: st, derived: derive(st) });
       } else if (snapshot.status !== 'ready') set({ status: 'ready' });
       openEvents();
-    } catch {
+    } catch (e) {
+      if (HANDY) { if (!snapshot.state) set({ status: 'error', error: e?.message || String(e) }); return; }
       if (!snapshot.state) set({ status: 'offline' });
     } finally {
       inflight = null;
@@ -47,6 +49,11 @@ export function refresh() {
 }
 
 function openEvents() {
+  if (HANDY) {
+    // Änderungen in diesem und anderen Tabs der App melden sich über die lokale Datenbank
+    if (!es) es = import('./local/backend.js').then((m) => m.onChange(() => refresh()));
+    return;
+  }
   if (es || typeof EventSource === 'undefined') return;
   es = new EventSource('/api/events');
   es.addEventListener('change', (ev) => {
@@ -57,7 +64,7 @@ function openEvents() {
   });
   es.onerror = () => { if (es?.readyState === EventSource.CLOSED) { es = null; setTimeout(refresh, 3000); } };
 }
-function closeEvents() { es?.close(); es = null; }
+function closeEvents() { if (!HANDY) es?.close(); if (!HANDY) es = null; }
 
 export async function loadConfig() {
   try { set({ config: await api.get('/api/config') }); } catch { /* offline */ }
@@ -69,6 +76,13 @@ async function sync() {
 }
 
 export function startSync() {
+  if (HANDY) {
+    set({ online: true });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+    loadConfig();
+    refresh();
+    return;
+  }
   outbox.onChange((n) => set({ pending: n }));
   addEventListener('online', () => { set({ online: true }); sync(); refresh(); });
   addEventListener('offline', () => set({ online: false }));

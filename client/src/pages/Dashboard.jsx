@@ -6,6 +6,8 @@ import { api } from '../api.js';
 import { ProductThumb, Badge, euro, fmtDate } from '../ui.jsx';
 import { fmtQty } from '../../../shared/logic.js';
 import { ConsumeSheet } from './Capture.jsx';
+import { HANDY } from '../mode.js';
+import HandyHints from '../local/HandyHints.jsx';
 
 const SRC = { receipt: '🧾 Kassenbon', barcode: '📷 Scanner', manual: '✍️ Manuell', list: '🛒 Einkaufsliste' };
 
@@ -24,6 +26,7 @@ export default function Dashboard() {
 
   return (
     <div className="page">
+      {HANDY && <HandyHints />}
       <div className="kpis">
         <a className="kpi" href="#/inventory"><Package size={20} /><b>{inStock.length}</b><span>Produkte vorrätig</span><small>{fmtQty(units, 'Stk').replace('Stück', 'Einheiten')}</small></a>
         <a className="kpi warn" href="#/inventory/low"><AlertTriangle size={20} /><b>{recs.length}</b><span>Bestand niedrig</span></a>

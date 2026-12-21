@@ -2,7 +2,20 @@
 
 Stand: Dezember 2026. Alle Preise sind Richtwerte. Aktuelle Preise bitte beim jeweiligen Anbieter prüfen.
 
-## Übersicht für einen Familienhaushalt
+## Handy-Modus (ohne Server): 0 €
+
+| Posten | Kosten | Bemerkung |
+|---|---|---|
+| Bereitstellung der App über GitHub Pages | 0 € | kostenlos für öffentliche Repositories (dieses ist öffentlich). Nutzungsgrenzen laut GitHub: 1 GB Seitengröße, ca. 100 GB Datenverkehr pro Monat (weiche Grenze). Ein Haushalt braucht davon nur einen Bruchteil: einmalig ca. 2 MB App plus ca. 5 MB Texterkennung, danach nur Updates |
+| HTTPS | 0 € | von GitHub Pages automatisch |
+| Datenbank, Texterkennung | 0 € | laufen auf dem Handy |
+| Produktdatenbank Open Food Facts | 0 € | offene Daten |
+| GitHub Actions (Tests + Veröffentlichung) | 0 € | kostenlos für öffentliche Repositories |
+| Datensicherung | 0 € | Datei, z. B. in vorhandenem Google Drive, iCloud oder per E-Mail |
+
+Kosten entstehen nur durch den Datenverbrauch des eigenen Mobilfunktarifs, vor allem beim ersten Laden.
+
+## Server-Betrieb: Übersicht für einen Familienhaushalt
 
 | Posten | Pflicht? | Kosten | Bemerkung |
 |---|---|---|---|

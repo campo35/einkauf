@@ -1,6 +1,10 @@
 // Verbindung zum Server: jede Änderung erhält einen eindeutigen Schlüssel (keine Doppelbuchungen,
 // auch nicht bei Wiederholung). Ohne Netz werden Änderungen zwischengespeichert und später übertragen.
+import { HANDY } from './mode.js';
+
 const OUTBOX = 'vh-outbox-v1';
+// Handy-Modus: /api-Anfragen beantwortet die Datenbank im Browser (kein Netz nötig)
+const doFetch = HANDY ? (url, init) => import('./local/backend.js').then((m) => m.localFetch(url, init)) : (url, init) => fetch(url, init);
 
 export class ApiError extends Error {
   constructor(status, message, details) { super(message); this.status = status; this.details = details; }
@@ -13,7 +17,7 @@ async function request(method, url, body, { key, headers = {}, raw } = {}) {
   let payload = body;
   if (body !== undefined && !(body instanceof Blob) && typeof body !== 'string') { payload = JSON.stringify(body); h['Content-Type'] = 'application/json'; }
   if (key) h['Idempotency-Key'] = key;
-  const r = await fetch(url, { method, headers: h, body: payload, credentials: 'same-origin' });
+  const r = await doFetch(url, { method, headers: h, body: payload, credentials: 'same-origin' });
   if (raw) return r;
   const text = await r.text();
   let data = null;
@@ -48,7 +52,7 @@ export async function send(method, url, body, { queue = true } = {}) {
   try {
     return await request(method, url, body, { key });
   } catch (e) {
-    if (queue && e instanceof TypeError) { // Netzwerkfehler
+    if (queue && !HANDY && e instanceof TypeError) { // Netzwerkfehler
       outbox.push({ method, url, body, key, at: Date.now() });
       return { queued: true };
     }

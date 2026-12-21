@@ -5,6 +5,8 @@ import { useApp, refresh, showError, toast, resetSession } from '../store.js';
 import { api } from '../api.js';
 import { Field, NumInput, Sheet, confirmDialog, cx, fmtDateTime, Badge } from '../ui.jsx';
 import { fmtNum, unitLabel } from '../../../shared/logic.js';
+import { HANDY } from '../mode.js';
+import { downloadExport, shareExport, canShareFiles, lastBackup } from '../local/files.js';
 
 /** Schalter, der sofort umschaltet und die Änderung im Hintergrund speichert */
 function Toggle({ checked, onChange, disabled, children }) {
@@ -18,20 +20,41 @@ function Toggle({ checked, onChange, disabled, children }) {
   );
 }
 
-const SECTIONS = [
+const SECTIONS = HANDY ? [
+  ['household', 'Haushalt'], ['automation', 'Automatik'], ['categories', 'Kategorien'], ['stores', 'Supermärkte'], ['minstock', 'Mindestbestände'],
+  ['locations', 'Lagerorte'], ['data', 'Daten & Sicherung'], ['privacy', 'Datenschutz'],
+] : [
   ['household', 'Haushalt & Mitglieder'], ['account', 'Mein Konto'], ['notifications', 'Benachrichtigungen'], ['automation', 'Automatik & KI'],
   ['categories', 'Kategorien'], ['stores', 'Supermärkte'], ['minstock', 'Mindestbestände'], ['locations', 'Lagerorte'], ['data', 'Daten & Sicherung'], ['privacy', 'Datenschutz'],
 ];
 
 export default function Settings({ section }) {
   if (section === 'locations') { location.hash = '#/locations'; return null; }
-  const S = { household: Household, account: Account, notifications: Notifications, automation: Automation, categories: Categories, stores: Stores, minstock: MinStock, data: Data, privacy: Privacy }[section];
+  if (HANDY && !SECTIONS.some((x) => x[0] === section)) section = undefined;
+  const S = section && { household: HANDY ? HandyHousehold : Household, account: Account, notifications: Notifications, automation: Automation, categories: Categories, stores: Stores, minstock: MinStock, data: Data, privacy: Privacy }[section];
   if (S) return <div className="page"><div className="page-head"><a className="icon-btn" href="#/settings" aria-label="Zurück">‹</a><h1 className="page-title">{SECTIONS.find((s) => s[0] === section)[1]}</h1></div><S /></div>;
   return (
     <div className="page">
       <h1 className="page-title">Einstellungen</h1>
       <ul className="card menu">{SECTIONS.map(([k, v]) => <li key={k}><a href={`#/settings/${k}`}>{v}<span>›</span></a></li>)}</ul>
-      <p className="muted small center">Vorratsheld 1.0</p>
+      <p className="muted small center">Vorratsheld 1.0{HANDY ? ' · Handy-Modus: alle Daten nur auf diesem Gerät' : ''}</p>
+    </div>
+  );
+}
+
+function HandyHousehold() {
+  const { state } = useApp((s) => ({ state: s.state }));
+  const [name, setName] = useState(state.household.name);
+  async function save() { try { await api.patch('/api/household', { name }); await refresh(); toast('Gespeichert.'); } catch (e) { showError(e); } }
+  return (
+    <div className="stack">
+      <div className="card">
+        <Field label="Name des Haushalts"><div className="row gap-s"><input className="input" value={name} onChange={(e) => setName(e.target.value)} /><button className="btn" onClick={save}>Speichern</button></div></Field>
+      </div>
+      <div className="card prose small">
+        <p>Diese Version läuft <b>ohne Server</b>: Alle Daten liegen nur auf diesem Handy. Gemeinsame Nutzung mit der Familie und Abgleich zwischen mehreren Geräten gibt es im Server-Betrieb (siehe Anleitung).</p>
+        <p>Ein späterer Umzug ist jederzeit möglich: Sicherung (JSON) unter „Daten &amp; Sicherung“ erstellen und auf dem Server wiederherstellen.</p>
+      </div>
     </div>
   );
 }
@@ -178,11 +201,11 @@ function Automation() {
         <Toggle checked={!!hs.auto_add_low_stock} onChange={(v) => setH({ auto_add_low_stock: v })}><b>Automatisch nachbestellen</b><br /><small className="muted">Fällt ein Produkt unter den Mindestbestand, wird es ohne Rückfrage auf die erste Einkaufsliste gesetzt. Sonst erscheint eine Empfehlung.</small></Toggle>
         <Field label="Warnung vor Ablauf (Tage vorher)"><NumInput value={hs.expiry_days ?? 3} onChange={(v) => setH({ expiry_days: v ?? 3 })} /></Field>
       </div>
-      <div className="card">
+      {!HANDY && <div className="card">
         <h3>KI-Kassenbonerkennung</h3>
         <p className="small">Server-Status: {state.ai_receipts ? <Badge kind="ok">verfügbar</Badge> : <Badge>nicht eingerichtet – lokale OCR wird genutzt</Badge>}</p>
         <Toggle checked={hs.ai_receipts !== false} disabled={!state.ai_receipts} onChange={(v) => setH({ ai_receipts: v })}>KI für Kassenbons verwenden (Fotos werden zur Auswertung an Anthropic übertragen)</Toggle>
-      </div>
+      </div>}
     </div>
   );
 }
@@ -306,11 +329,11 @@ function Data() {
   }
   return (
     <div className="stack">
-      <div className="card stack">
+      {HANDY ? <HandyExport /> : <div className="card stack">
         <h3>Export</h3>
         <a className="btn" href="/api/export/json" download><Download size={18} /> Vollständige Sicherung (JSON)</a>
         <a className="btn" href="/api/export/csv" download><Download size={18} /> Inventarliste (CSV für Excel)</a>
-      </div>
+      </div>}
       <div className="card stack">
         <h3>Import</h3>
         <label className="btn"><Upload size={18} /> Inventar aus CSV importieren<input type="file" accept=".csv,text/csv" hidden onChange={importCsv} /></label>
@@ -329,8 +352,39 @@ function Data() {
   );
 }
 
+function HandyExport() {
+  const [info, setInfo] = useState(null);
+  const [lb, setLb] = useState(() => lastBackup());
+  useEffect(() => { import('../local/persist.js').then((m) => m.storageInfo()).then(setInfo).catch(() => {}); }, []);
+  const share = canShareFiles();
+  async function run(fn, kind) { try { const r = await fn(kind); if (r !== false) { setLb(lastBackup()); toast(kind === 'json' ? 'Sicherung erstellt.' : 'Inventarliste erstellt.'); } } catch (e) { showError(e); } }
+  return (
+    <div className="card stack">
+      <h3>Sicherung</h3>
+      <p className="small">Die Daten liegen nur auf diesem Handy. Geht es verloren oder wird der Browser-Speicher gelöscht, sind sie weg – deshalb regelmäßig sichern. {lb ? <>Letzte Sicherung: <b>{new Date(lb).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' })}</b>.</> : <b>Noch keine Sicherung.</b>}</p>
+      {share && <button className="btn primary" onClick={() => run(shareExport, 'json')}><Share2 size={18} /> Sicherung teilen (Drive, iCloud, E-Mail …)</button>}
+      <button className={cx('btn', !share && 'primary')} onClick={() => run(downloadExport, 'json')}><Download size={18} /> Sicherung herunterladen (JSON)</button>
+      <button className="btn" onClick={() => run(downloadExport, 'csv')}><Download size={18} /> Inventarliste (CSV für Excel)</button>
+      {info && <p className="muted small">Gerätespeicher: {info.usage != null ? `${(info.usage / 1024 / 1024).toFixed(1)} MB belegt` : 'unbekannt'} · {info.persisted ? 'vor automatischem Löschen geschützt' : 'nicht dauerhaft geschützt (der Browser darf bei Speichermangel löschen – App installieren hilft)'}</p>}
+    </div>
+  );
+}
+
 function Privacy() {
   const ai = useApp((s) => s.state.ai_receipts);
+  if (HANDY) {
+    return (
+      <div className="card prose">
+        <p>Im Handy-Modus gibt es <b>keinen Server und kein Konto</b>. Alle Daten (Inventar, Listen, Einkäufe) werden ausschließlich im Speicher dieses Browsers auf deinem Gerät abgelegt. Es gibt keine Werbung, kein Tracking und keine Analyse-Dienste.</p>
+        <p><b>Externe Dienste:</b></p>
+        <ul>
+          <li><b>GitHub Pages</b> liefert nur die App-Dateien aus (wie jede Webseite: IP-Adresse und Zeitpunkt des Abrufs).</li>
+          <li><b>Open Food Facts</b>: Beim Scannen eines unbekannten Barcodes wird nur die Barcode-Nummer abgefragt; Produktbilder werden direkt von dort geladen.</li>
+        </ul>
+        <p>Kassenbons werden direkt auf dem Handy gelesen, die Fotos werden nicht gespeichert. Unter „Daten &amp; Sicherung“ kannst du alles exportieren. Löschen: Website-Daten der App im Browser bzw. die installierte App entfernen.</p>
+      </div>
+    );
+  }
   return (
     <div className="card prose">
       <p>Alle Daten liegen in der Datenbank <b>eures eigenen Servers</b>. Die Verbindung ist per HTTPS verschlüsselt, Passwörter werden nur als sicherer Hash (scrypt) gespeichert. Es gibt keine Werbung, kein Tracking und keine Analyse-Dienste.</p>

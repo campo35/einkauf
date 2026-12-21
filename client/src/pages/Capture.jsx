@@ -2,6 +2,7 @@
 import React, { useMemo, useState } from 'react';
 import { Camera, ScanBarcode, PencilLine, ChevronLeft, AlertTriangle, Sparkles, Trash2, Check, ImageUp } from 'lucide-react';
 import { useApp, toast, showError, refresh } from '../store.js';
+import { HANDY } from '../mode.js';
 import { api, send, ApiError } from '../api.js';
 import { Sheet, Field, NumInput, Stepper, LocationSelect, CategorySelect, UnitSelect, ProductThumb, Spinner, Badge, cx, confirmDialog, euro, fmtDate } from '../ui.jsx';
 import { ProductForm, emptyProduct, productPayload } from '../components/ProductForm.jsx';
@@ -62,14 +63,14 @@ function ReceiptCapture() {
   return (
     <div className="page">
       <Back title="Kassenbon erfassen" />
-      {phase === 'upload' ? <Spinner label={aiOn ? 'Bon wird mit KI gelesen … (ca. 10–30 s)' : 'Bon wird gelesen …'} /> : (
+      {phase === 'upload' ? <Spinner label={aiOn ? 'Bon wird mit KI gelesen … (ca. 10–30 s)' : HANDY ? 'Bon wird auf dem Handy gelesen … (beim ersten Mal wird die Texterkennung geladen, ca. 5 MB)' : 'Bon wird gelesen …'} /> : (
         <div className="card center stack">
           <Camera size={48} className="accent" />
           <p>Den Bon glatt auf eine dunkle Fläche legen, vollständig und scharf fotografieren.</p>
           <label className="btn primary big block"><Camera size={20} /> Kassenbon fotografieren<input type="file" accept="image/*" capture="environment" hidden onChange={onFile} data-testid="receipt-camera" /></label>
           <label className="btn block"><ImageUp size={18} /> Foto aus Galerie wählen<input type="file" accept="image/*" hidden onChange={onFile} data-testid="receipt-file" /></label>
           {err && <p className="error" role="alert">{err}</p>}
-          <p className="muted small">{aiOn ? <><Sparkles size={14} /> KI-Erkennung aktiv: Das Foto wird zur Auswertung an die Claude-API (Anthropic) übertragen und dort nicht gespeichert.</> : 'Lokale Texterkennung auf dem eigenen Server (keine Übertragung an Dritte).'}</p>
+          <p className="muted small">{aiOn ? <><Sparkles size={14} /> KI-Erkennung aktiv: Das Foto wird zur Auswertung an die Claude-API (Anthropic) übertragen und dort nicht gespeichert.</> : HANDY ? 'Texterkennung direkt auf dem Handy (keine Übertragung an Dritte).' : 'Lokale Texterkennung auf dem eigenen Server (keine Übertragung an Dritte).'}</p>
         </div>
       )}
     </div>

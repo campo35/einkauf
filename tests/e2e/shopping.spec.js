@@ -1,7 +1,7 @@
 // QA-Abläufe: Produkt auf die Liste, automatische Inventarprüfung, vorhandene Mengen, Fehlmengen,
 // Einkauf bestätigen (Bestand wird aktualisiert), Synchronisation zwischen zwei Geräten, Offline-Warteschlange
 import { test, expect } from '@playwright/test';
-import { api, state, registerHousehold, open, locId, product, total, selectByName, field, PASSWORD } from './helpers.js';
+import { api, state, registerHousehold, open, locId, product, total, selectByName, field, PASSWORD, HANDY } from './helpers.js';
 
 async function quickAdd(page, text) {
   const input = page.getByRole('textbox', { name: 'Produkt hinzufügen' });
@@ -91,6 +91,7 @@ test('Barcode direkt aus der Einkaufsliste: unbekannter Code → Produkt anlegen
 });
 
 test('Synchronisation zwischen zwei Geräten (Familie) und Offline-Warteschlange', async ({ browser }) => {
+  test.skip(HANDY, 'Gemeinsame Nutzung mehrerer Geräte gibt es nur im Server-Betrieb');
   const ctxA = await browser.newContext();
   const ctxB = await browser.newContext();
   const a = await ctxA.newPage();

@@ -7,13 +7,28 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
+// Nur für Tests: DB_DRIVER=sqljs führt den Server mit der WebAssembly-Datenbank des Handy-Modus aus
+// (gleicher Adapter wie im Browser), damit beide Varianten mit denselben Tests geprüft werden.
+const SQLJS = process.env.DB_DRIVER === 'sqljs' ? await (await import('sql.js')).default() : null;
+
 export function openDb(file) {
   if (file !== ':memory:') fs.mkdirSync(path.dirname(file), { recursive: true });
+  if (SQLJS) return openSqlJs();
   const db = new Database(file);
   db.pragma('journal_mode = WAL');
   db.pragma('foreign_keys = ON');
   db.pragma('busy_timeout = 5000');
   db.pragma('synchronous = NORMAL');
+  migrate(db);
+  return db;
+}
+
+async function openSqlJsAdapter() { return (await import('../shared/sqljsAdapter.js')).SqlJsDatabase; }
+const SqlJsDatabase = SQLJS ? await openSqlJsAdapter() : null;
+function openSqlJs() {
+  const db = new SqlJsDatabase(new SQLJS.Database());
+  db.pragma('foreign_keys = ON');
+  db.backup = async (target) => fs.writeFileSync(target, db.export());
   migrate(db);
   return db;
 }

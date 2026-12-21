@@ -2,15 +2,72 @@
 
 ## Teil A: Installation
 
-Vorratsheld besteht aus **einem** Programm, das Server und App zugleich ist. Die Daten liegen in einer SQLite-Datenbankdatei. Es gibt drei Wege, die App zu betreiben:
+Vorratsheld gibt es in zwei Betriebsarten:
+
+- **Handy-Modus** (ohne Server): Die App läuft komplett auf dem Handy. Alle Daten liegen nur auf diesem einen Gerät.
+- **Server-Betrieb**: Ein Programm ist Server und App zugleich. Die Daten liegen in einer SQLite-Datenbankdatei auf dem Server, und die ganze Familie nutzt sie gemeinsam.
 
 | Weg | Für wen | Kosten |
 |---|---|---|
-| **A1. Mietserver mit Docker** (empfohlen) | Zugriff von überall, auch unterwegs im Supermarkt | ca. 4–6 € / Monat + Domain |
-| **A2. Heimserver** (Raspberry Pi, NAS, alter PC) | Technisch Versierte mit eigener Hardware | nur Strom |
-| **A3. Lokaler Testbetrieb auf dem eigenen PC** (Startskript per Doppelklick) | Erst einmal ausprobieren und Kinderkrankheiten finden | **0 €** |
+| **A0. Handy-Modus über GitHub Pages** (ohne Server) | Eine Person, ein Handy. Sofort loslegen, nichts installieren | **0 €** |
+| **A1. Mietserver mit Docker** | Familie, mehrere Geräte, Zugriff von überall | ca. 4–6 € / Monat + Domain |
+| **A2. Heimserver** (Raspberry Pi, NAS, alter PC) | Familie, technisch Versierte mit eigener Hardware | nur Strom |
+| **A3. Lokaler Testbetrieb auf dem eigenen PC** (Startskript per Doppelklick) | Server-Betrieb ausprobieren | **0 €** |
 
-> Wichtig: Kamera (Scanner, Bonfoto), Installation als App und Push-Benachrichtigungen funktionieren im Browser nur über **HTTPS**. A1 und A2 richten HTTPS automatisch ein. Lokal funktioniert `http://localhost` ebenfalls.
+> Wichtig: Kamera (Scanner, Bonfoto), Installation als App und Push-Benachrichtigungen funktionieren im Browser nur über **HTTPS**. A0, A1 und A2 haben HTTPS automatisch. Lokal funktioniert `http://localhost` ebenfalls.
+
+### A0. Handy-Modus: ohne Server und kostenlos
+
+**Adresse: <https://campo35.github.io/einkauf/>**
+
+Die komplette App läuft im Browser des Handys:
+- Inventar, Lagerorte, Einkaufsliste mit Inventarprüfung, Mindestbestand und Verbrauch
+- Barcode-Scanner mit Open Food Facts
+- Kassenbon-Erkennung (Texterkennung direkt auf dem Handy)
+- Export und Import
+
+Die Datenbank liegt im Speicher des Browsers auf dem Gerät. GitHub liefert nur die App-Dateien aus und sieht keine Daten.
+
+**Einrichten (einmalig):**
+
+1. Die Adresse oben auf dem Handy öffnen:
+   - Android: in **Chrome**
+   - iPhone: in **Safari**
+2. Als App installieren:
+   - **Android:** Menü ⋮ → *App installieren* (oder *Zum Startbildschirm hinzufügen*).
+   - **iPhone:** Teilen-Symbol → *Zum Home-Bildschirm*.
+
+   > **Wichtig auf dem iPhone:** Die installierte App hat einen **eigenen Speicher**, getrennt von Safari. Deshalb erst installieren und dann nur noch über das App-Symbol öffnen. Daten, die vorher in Safari eingegeben wurden, sind in der App nicht zu sehen. Sie lassen sich per Sicherung übertragen (siehe unten).
+3. Die App vom Startbildschirm öffnen und loslegen. Es gibt keine Anmeldung. Der Haushalt mit Küche, Kühlschrank, Gefrierschrank und Vorratsschrank ist schon angelegt.
+
+**Gut zu wissen:**
+
+- **Ohne Internet:** Nach dem ersten Öffnen startet und funktioniert die App auch ohne Netz. Internet brauchen nur:
+  - das Nachschlagen unbekannter Barcodes bei Open Food Facts
+  - beim **allerersten** Kassenbon das einmalige Laden der Texterkennung (ca. 5 MB)
+- **Datensicherung ist Pflicht:** Die Daten liegen nur auf diesem Handy. Bei Verlust, Defekt oder gelöschten Browserdaten sind sie weg.
+  - So sicherst du: *Einstellungen → Daten & Sicherung → Sicherung teilen* (z. B. nach Google Drive, iCloud Drive oder per E-Mail) bzw. *Sicherung herunterladen*.
+  - Die App erinnert auf der Übersicht, wenn die letzte Sicherung älter als 14 Tage ist.
+- **Wiederherstellen** (z. B. auf einem neuen Handy): *Einstellungen → Daten & Sicherung → Sicherung (JSON) wiederherstellen*.
+- **Daten aus der alten App „Familien-Einkauf“:** Wurde die alte App unter derselben Adresse im selben Browser benutzt, bietet die Übersicht einmalig *Daten aus der alten App gefunden → Jetzt übernehmen* an.
+  - Der Vorrat kommt in den Lagerort „Vorrat“ (mit Barcode und Mindestbestand).
+  - Die offene Einkaufsliste kommt auf die Einkaufsliste.
+  - Auf dem iPhone geht das nur, wenn die alte App ebenfalls in Safari bzw. ebenfalls als installierte App genutzt wurde.
+- **Updates** kommen automatisch: Beim nächsten Öffnen mit Internet wird die neue Version geladen. Die Daten bleiben erhalten.
+- **Mehrere Personen bzw. Geräte:** Der Handy-Modus gleicht nichts zwischen Geräten ab. Für die Familie später auf den Server-Betrieb (A1–A3) umziehen:
+  - Im Handy-Modus eine *Sicherung (JSON)* erstellen.
+  - Auf dem Server als Verwalter unter *Daten & Sicherung → Sicherung (JSON) wiederherstellen* einspielen.
+- **Nicht verfügbar im Handy-Modus:**
+  - Konten und Familien-Haushalt
+  - Abgleich zwischen Geräten
+  - Push-Benachrichtigungen: Hinweise auf niedrigen Bestand und Ablaufdaten erscheinen in der App auf der Übersicht.
+  - KI-Bonerkennung: Sie bräuchte einen kostenpflichtigen Schlüssel.
+  - Automatische Server-Sicherungen
+
+**Veröffentlichung:** Bei jeder Änderung im Hauptzweig `main` baut GitHub Actions den Handy-Modus. Sind alle Tests grün, veröffentlicht GitHub Actions ihn im Branch `gh-pages`, aus dem GitHub Pages die Seite ausliefert. Zum Ausprobieren am PC:
+- `npm run build:handy`
+- `node scripts/serve-handy.mjs`
+- dann <http://localhost:4174/einkauf/> öffnen
 
 ### A1. Mietserver mit Docker und automatischem HTTPS
 
@@ -179,10 +236,14 @@ Kamera (Scanner, Bonfoto), App-Installation und Push-Benachrichtigungen erlauben
 
 ### App aufs Handy holen
 
+Für den Handy-Modus: siehe [A0](#a0-handy-modus-ohne-server-und-kostenlos). Für den Server-Betrieb:
+
 - **Android (Chrome):** Adresse öffnen → Menü ⋮ → *App installieren* bzw. *Zum Startbildschirm hinzufügen*.
 - **iPhone (Safari):** Adresse öffnen → Teilen-Symbol → *Zum Home-Bildschirm*. Push-Benachrichtigungen gibt es auf dem iPhone erst ab iOS 16.4 und nur, wenn die App so installiert wurde.
 
-### Konto und Familie
+### Konto und Familie (nur Server-Betrieb)
+
+Im Handy-Modus gibt es kein Konto. Die App startet direkt mit „Mein Haushalt“.
 
 1. Die erste Person legt ein Konto an und gibt dem Haushalt einen Namen.
 2. Unter **Einstellungen (Zahnrad) → Haushalt & Mitglieder → Einladung teilen** den Link bzw. Code an die Familie schicken.

@@ -355,3 +355,9 @@ input[type=checkbox] { accent-color: var(--brand); width: 20px; height: 20px; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 .card-title > a, .card-title > button { margin-left: auto; }
 .page-head > .btn:last-child, .page-head > .icon-btn:last-child:not(:first-child) { margin-left: auto; }
+
+/* Handy-Modus: Hinweise auf der Übersicht */
+.hint-card { position: relative; }
+.hint-card .close { position: absolute; top: 8px; right: 8px; }
+.hint-card.warn { border-left: 4px solid var(--warn, #d97706); }
+.hint-card .card-title { padding-right: 32px; }

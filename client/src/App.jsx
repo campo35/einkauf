@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { LayoutDashboard, ShoppingCart, Package, MapPin, Plus, Settings as SettingsIcon, WifiOff, RefreshCw } from 'lucide-react';
 import { useApp, refresh, resetSession, toast, showError, loadConfig } from './store.js';
+import { HANDY } from './mode.js';
 import { api } from './api.js';
 import { Toast, DialogHost, Spinner, Field, cx } from './ui.jsx';
 import Dashboard from './pages/Dashboard.jsx';
@@ -39,13 +40,14 @@ export default function App() {
   if (page === 'reset') return <Shell><ResetPassword token={args[0]} /></Shell>;
   if (status === 'loading') return <Spinner label="Lade …" />;
   if (status === 'offline') return <Shell><OfflineStart /></Shell>;
+  if (status === 'error') return <Shell><StartError /></Shell>;
   if (status === 'auth') return <Shell><Auth invite={page === 'join' ? args[0] : ''} /></Shell>;
   if (status === 'nohousehold') return <Shell><NoHousehold invite={page === 'join' ? args[0] : ''} /></Shell>;
   return <Main page={page} args={args} />;
 }
 
 function Shell({ children }) {
-  return <div className="auth-shell"><div className="brand"><img src="/icon.svg" alt="" width="56" height="56" /><h1>Vorratsheld</h1><p>Einkauf, Inventar und Lagerorte – automatisch abgeglichen.</p></div>{children}<Toast /><DialogHost /></div>;
+  return <div className="auth-shell"><div className="brand"><img src="icon.svg" alt="" width="56" height="56" /><h1>Vorratsheld</h1><p>Einkauf, Inventar und Lagerorte – automatisch abgeglichen.</p></div>{children}<Toast /><DialogHost /></div>;
 }
 
 function Main({ page, args }) {
@@ -68,9 +70,9 @@ function Main({ page, args }) {
   return (
     <div className="app">
       <header className="topbar">
-        <a href="#/dashboard" className="topbar-title"><img src="/icon.svg" alt="" width="28" height="28" /> <span>{state.household.name}</span></a>
+        <a href="#/dashboard" className="topbar-title"><img src="icon.svg" alt="" width="28" height="28" /> <span>{state.household.name}</span></a>
         <div className="topbar-right">
-          {(!online || pending > 0) && (
+          {!HANDY && (!online || pending > 0) && (
             <span className="sync-pill" title="Änderungen werden übertragen, sobald wieder Netz da ist">
               {!online ? <WifiOff size={15} /> : <RefreshCw size={15} />} {pending > 0 ? `${pending} ausstehend` : 'offline'}
             </span>
@@ -92,6 +94,18 @@ function Main({ page, args }) {
       </nav>
       <Toast />
       <DialogHost />
+    </div>
+  );
+}
+
+function StartError() {
+  const error = useApp((s) => s.error);
+  return (
+    <div className="card center stack">
+      <p><b>Die App konnte ihre Daten auf diesem Gerät nicht öffnen.</b></p>
+      <p className="small muted">{error}</p>
+      <p className="small">Bitte prüfen, ob der Browser im privaten Modus läuft oder Website-Daten blockiert. Beim allerersten Start wird kurz eine Internetverbindung gebraucht.</p>
+      <button className="btn primary" onClick={() => location.reload()}>Erneut versuchen</button>
     </div>
   );
 }

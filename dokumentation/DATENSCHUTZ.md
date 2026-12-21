@@ -2,6 +2,32 @@
 
 Dieses Dokument beschreibt die Datenverarbeitung durch Vorratsheld als Grundlage für den Betreiber. Es ersetzt keine Rechtsberatung. Wer die App nur für die eigene Familie betreibt, fällt in der Regel unter die Ausnahme für ausschließlich persönliche oder familiäre Tätigkeiten (Art. 2 Abs. 2 lit. c DSGVO). Wer sie Dritten anbietet, ist Verantwortlicher und braucht unter anderem eine Datenschutzerklärung und gegebenenfalls Auftragsverarbeitungsverträge.
 
+## Handy-Modus (ohne Server)
+
+Im Handy-Modus (<https://campo35.github.io/einkauf/>) gibt es weder Server noch Konto. Alle Daten werden ausschließlich im Speicher des Browsers auf dem Gerät abgelegt:
+- Inventar
+- Lagerorte
+- Listen
+- Einkäufe mit Preisen
+- Bestandsprotokoll
+
+| Empfänger | Wann | Was |
+|---|---|---|
+| GitHub (Pages, USA) | beim Laden und Aktualisieren der App | übliche Verbindungsdaten eines Webseitenabrufs (IP-Adresse, Zeitpunkt, Browserkennung). Keine Inventardaten |
+| Open Food Facts | beim Nachschlagen eines unbekannten Barcodes und beim Anzeigen von Produktbildern | Barcode-Nummer bzw. Bildabruf, direkt vom Handy (IP-Adresse des Handys) |
+
+**Weitere Merkmale:**
+- Kassenbons werden auf dem Handy gelesen. Das Foto wird nicht gespeichert, nur seine Prüfsumme (für den Schutz vor Doppelerfassung).
+- Es gibt keine KI-Übertragung, keine Push-Dienste und kein Tracking.
+
+**Rechte der Betroffenen:**
+- Auskunft und Übertragbarkeit: über *Daten & Sicherung*.
+- Löschung: Website-Daten der App im Browser löschen bzw. die installierte App entfernen.
+
+Die Sicherungsdateien, die du selbst erstellst und z. B. in einer Cloud ablegst, unterliegen den Bedingungen des gewählten Speicherorts.
+
+Die folgenden Abschnitte gelten für den **Server-Betrieb**.
+
 ## Welche Daten werden gespeichert?
 
 | Daten | Zweck | Speicherort |

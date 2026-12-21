@@ -2,7 +2,9 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { api, state, registerHousehold, open, locId, product, total } from './helpers.js';
+import { api, state, registerHousehold, open, locId, product, total, HANDY } from './helpers.js';
+
+const exportControl = (page, name) => page.getByRole(HANDY ? 'button' : 'link', { name });
 
 test('Datenexport (JSON/CSV), CSV-Import mit Lagerortpfaden, Mindestbestände, Kategorien', async ({ page }, info) => {
   await registerHousehold(page);
@@ -10,11 +12,11 @@ test('Datenexport (JSON/CSV), CSV-Import mit Lagerortpfaden, Mindestbestände, K
   await api(page, 'POST', '/api/products', { name: 'Nudeln', unit: 'Pck', quantity: 3, location_id: locId(st0, 'Vorratsschrank') });
 
   await open(page, 'settings/data');
-  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: /Inventarliste \(CSV/ }).click()]);
+  const [dl] = await Promise.all([page.waitForEvent('download'), exportControl(page, /Inventarliste \(CSV/).click()]);
   const csv = fs.readFileSync(await dl.path(), 'utf8');
   expect(csv).toContain('Nudeln;');
   expect(csv).toContain('Küche › Vorratsschrank');
-  const [dj] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: /Vollständige Sicherung/ }).click()]);
+  const [dj] = await Promise.all([page.waitForEvent('download'), exportControl(page, /Vollständige Sicherung|Sicherung herunterladen/).click()]);
   const json = JSON.parse(fs.readFileSync(await dj.path(), 'utf8'));
   expect(json.format).toBe('vorratsheld-export');
   expect(json.data.products.some((p) => p.name === 'Nudeln')).toBe(true);

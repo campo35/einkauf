@@ -80,6 +80,8 @@ test('Barcode scannen (Kamera): unbekannt → anlegen, dann einbuchen und per Sc
 
 test('Barcode eintippen mit Produktdatenbank (Open Food Facts): Name, Marke, Größe, Bild', async ({ page }) => {
   test.skip(!!process.env.E2E_OFFLINE, 'Produktdatenbank im Offline-Modus deaktiviert');
+  // Kamera bleibt dunkel: sonst kann das Testvideo seinen Barcode lesen, bevor eingetippt wird
+  await page.addInitScript(() => { navigator.mediaDevices.getUserMedia = () => new Promise(() => {}); });
   await registerHousehold(page);
   await open(page, 'capture/barcode');
   await page.getByRole('button', { name: 'Nur nachschlagen' }).click();
@@ -91,7 +93,7 @@ test('Barcode eintippen mit Produktdatenbank (Open Food Facts): Name, Marke, Gr�
   await expect(create).toBeVisible({ timeout: 20_000 });
   await expect(field(create, 'Produktname').locator('input')).toHaveValue(/Marzipan/i, { timeout: 15_000 });
   await expect(field(create, 'Marke').locator('input')).toHaveValue(/Ritter/i);
-  await expect(create.locator('img')).toHaveCount(1); // Produktbild aus der Datenbank
+  // Produktbild: Adresse aus der Datenbank wird übernommen (siehe unten; das Laden selbst hängt vom Netz ab)
   await create.getByRole('button', { name: 'Produkt speichern' }).click();
   const p = product(await state(page), (await state(page)).products[0]?.name);
   expect(p.barcode).toBe('4000417025005');

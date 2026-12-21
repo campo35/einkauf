@@ -14,7 +14,10 @@
     "test": "node --test --test-concurrency=1 tests/server/*.test.js",
     "test:e2e": "playwright test --trace off",
     "admin": "node server/admin.js",
-    "lokal": "node scripts/start-local.mjs"
+    "lokal": "node scripts/start-local.mjs",
+    "test:sqljs": "DB_DRIVER=sqljs node --test --test-concurrency=1 tests/server/*.test.js",
+    "build:handy": "vite build --mode handy",
+    "dev:handy": "vite --mode handy"
   },
   "license": "MIT",
   "dependencies": {
@@ -28,6 +31,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@noble/hashes": "^2.5.1",
     "@playwright/test": "^1.63.0",
     "@vitejs/plugin-react": "^6.3.1",
     "@zxing/library": "^0.21.3",
@@ -36,6 +40,7 @@
     "lucide-react": "^1.94.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "sql.js": "^1.17.0",
     "vite": "^8.4.4"
   }
 }

@@ -19,7 +19,12 @@
 
 ## Schnellstart
 
-**Kostenlos auf dem eigenen PC ausprobieren:**
+**Ohne Server und kostenlos, nur auf dem Handy:** <https://campo35.github.io/einkauf/> öffnen und als App installieren.
+- Alle Daten bleiben auf dem Gerät.
+- Für eine Person mit einem Handy.
+- Details stehen in [ANLEITUNG.md, A0](ANLEITUNG.md#a0-handy-modus-ohne-server-und-kostenlos).
+
+**Server-Betrieb kostenlos auf dem eigenen PC ausprobieren:**
 1. Node.js 22 installieren.
 2. `start-windows.bat`, `start-mac.command` oder `start-linux.sh` doppelklicken.
 
@@ -39,7 +44,10 @@ Entwicklung (Node.js 22):
 npm install
 npm run dev          # Server :3000 + Oberfläche :5173 mit Hot Reload
 npm test             # Server-Tests (17)
+npm run test:sqljs   # dieselben Server-Tests mit der Browser-Datenbank des Handy-Modus
 npm run test:e2e     # Browser-Tests der 12 QA-Abläufe (Playwright)
+npx playwright test -c playwright.handy.config.js   # Browser-Tests im Handy-Modus
+npm run build:handy  # Handy-Modus bauen (Ordner dist-handy, für GitHub Pages)
 ```
 
 ## Dokumentation
@@ -59,6 +67,7 @@ server/          Node.js-Server (Express, SQLite)
   services/      Inventar-Logik, Bonerkennung (KI + OCR), Produktdatenbank, Push, Backup, Export
   migrations/    Datenbankschema
 client/          Oberfläche (React-PWA)
+  src/local/     Handy-Modus: Datenbank im Browser (SQLite/WebAssembly), Speicherung auf dem Gerät, Texterkennung
 shared/          Logik, die Server und App gemeinsam nutzen (Inventarprüfung, Einheiten, Lagerortpfade)
 tests/           Server-Tests (node:test) und Browser-Tests (Playwright)
 deploy/          Caddy-Konfiguration (HTTPS)
@@ -66,6 +75,6 @@ deploy/          Caddy-Konfiguration (HTTPS)
 
 ## Hinweis zur alten Version
 
-Dieses Repository enthielt vorher den Prototyp „Familien-Einkauf“ (Firebase, GitHub Pages). Er wurde vollständig durch Vorratsheld ersetzt. Vorratsheld braucht einen Server und läuft daher **nicht** auf GitHub Pages. Unter der alten Pages-Adresse steht jetzt eine Hinweisseite. Dort lassen sich die Daten der alten App herunterladen und als CSV in Vorratsheld importieren. Ist das erledigt, kann GitHub Pages unter *Settings → Pages* abgeschaltet werden.
-
-Produktdaten und -bilder stammen von [Open Food Facts](https://world.openfoodfacts.org) (Lizenz ODbL bzw. CC BY-SA).
+Dieses Repository enthielt vorher den Prototyp „Familien-Einkauf“ (Firebase, GitHub Pages). Er wurde vollständig durch Vorratsheld ersetzt.
+- Unter derselben Pages-Adresse läuft jetzt der Handy-Modus von Vorratsheld.
+- Daten der alten App, die noch im Browser gespeichert sind, bietet die App beim ersten Start zur Übernahme an.
