@@ -1,170 +1,85 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Familien-Einkauf</title>
-<meta name="description" content="Gemeinsame Einkaufsliste und Vorrat für die Familie, mit Live-Strichcodescanner.">
-<meta name="theme-color" content="#e2462b">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Familien-Einkauf – eingestellt</title>
+<link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-180.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#e2462b">
+<style>
+  :root { color-scheme: light dark; --a: #e2462b; }
+  body { font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 24px 16px 48px; }
+  main { max-width: 34rem; margin: 0 auto; }
+  h1 { font-size: 1.5rem; margin: 0 0 .5rem; }
+  h2 { font-size: 1.1rem; margin: 2rem 0 .5rem; }
+  .card { border: 1px solid color-mix(in srgb, currentColor 18%, transparent); border-radius: 12px; padding: 16px; margin-top: 16px; }
+  button, .btn { display: inline-block; background: var(--a); color: #fff; border: 0; border-radius: 10px; padding: 12px 16px; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; margin: 4px 8px 4px 0; }
+  .btn.ghost { background: transparent; color: inherit; border: 1px solid currentColor; }
+  ul { padding-left: 1.2rem; }
+  small, .muted { opacity: .75; }
+</style>
 </head>
 <body>
-
-<!-- Laden -->
-<div id="s-load" class="screen"><h1>Familien-Einkauf</h1><p>Wird geladen …</p></div>
-
-<!-- Anmelden -->
-<div id="s-login" class="screen" hidden>
-  <h1>Familien-Einkauf</h1>
-  <p>Melde dich an, damit deine Familie dieselbe Liste und denselben Vorrat sieht.</p>
-  <div class="card">
-    <button class="btn gbtn" id="g-login" type="button">Mit Google anmelden</button>
-    <div class="or">oder mit E-Mail</div>
-    <form id="f-mail" class="card" style="margin:0;border:0;padding:0" autocomplete="on">
-      <input name="email" type="email" placeholder="E-Mail" required autocomplete="email">
-      <input name="pw" type="password" placeholder="Passwort (mind. 6 Zeichen)" required minlength="6" autocomplete="current-password">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-        <button class="btn" name="login">Anmelden</button>
-        <button class="ghost" name="signup" type="button" id="m-signup">Konto anlegen</button>
-      </div>
-      <button class="ghost small" type="button" id="m-reset">Passwort vergessen</button>
-    </form>
-    <div class="err" id="login-err"></div>
-  </div>
-</div>
-
-<!-- Familie anlegen / beitreten -->
-<div id="s-home" class="screen" hidden>
-  <h1>Deine Familie</h1>
-  <p>Lege eine Familie an oder tritt mit dem Code bei, den dir jemand aus der Familie geschickt hat.</p>
-  <form class="card" id="f-join" autocomplete="off">
-    <h2>Mit Code beitreten</h2>
-    <input name="code" placeholder="Familien-Code, z. B. K7P2-XM4Q" required maxlength="12" style="text-transform:uppercase;letter-spacing:.08em">
-    <button class="btn">Beitreten</button>
-  </form>
-  <form class="card" id="f-create" autocomplete="off">
-    <h2>Neue Familie anlegen</h2>
-    <input name="name" placeholder="Name, z. B. Familie Berger" required maxlength="40">
-    <button class="ghost">Anlegen</button>
-  </form>
-  <div class="err" id="home-err"></div>
-  <button class="ghost small" id="home-out" type="button">Abmelden</button>
-</div>
-
-<!-- App -->
-<div id="s-app" hidden>
-<header>
-  <div class="top">
-    <h1 id="hname">Familien-Einkauf</h1>
-    <div class="who"><span id="who"></span><button class="hbtn" id="b-settings" type="button">Familie &amp; Einladen</button></div>
-  </div>
-  <div class="tabs" role="tablist">
-    <button role="tab" id="t-list" aria-selected="true">Einkaufswagen<span class="n" id="n-list">0</span></button>
-    <button role="tab" id="t-stock" aria-selected="false">Vorrat<span class="n" id="n-stock">0</span></button>
-  </div>
-</header>
 <main>
-  <div class="note" id="note"></div>
+  <h1>Diese App ist eingestellt</h1>
+  <p>„Familien-Einkauf“ war eine erste Testversion. Sie wurde durch <strong>Vorratsheld</strong> ersetzt: Einkaufsliste, Vorrat mit Lagerorten, Barcode-Scanner und Kassenbon-Erkennung, gemeinsam für die ganze Familie.</p>
+  <p>Vorratsheld läuft auf einem eigenen Rechner bzw. Server und nicht mehr auf dieser Seite. Wie man es kostenlos auf dem eigenen PC startet, steht in der Anleitung.</p>
+  <p><a class="btn" href="https://github.com/campo35/einkauf/blob/main/ANLEITUNG.md#a3-lokaler-testbetrieb-auf-dem-eigenen-pc-kostenlos">Zur Anleitung</a></p>
 
-  <section id="v-list">
-    <form class="add" id="f-list" autocomplete="off">
-      <input name="name" list="dl" placeholder="Was wird gebraucht? z. B. Milch" aria-label="Produkt" required maxlength="60">
-      <input name="qty" type="number" min="0.1" step="any" value="1" aria-label="Menge">
-      <select name="unit" aria-label="Einheit"></select>
-      <button class="btn">In den Wagen</button>
-      <div class="hint" id="hint" aria-live="polite">Beim Tippen siehst du sofort, was im Vorrat ist.</div>
-    </form>
-    <datalist id="dl"></datalist>
-    <div class="scan lscan">
-      <div class="scanrow">
-        <button class="btn scanbtn" id="lscanbtn" type="button"><svg width="26" height="20" viewBox="0 0 26 20" aria-hidden="true"><path fill="currentColor" d="M0 0h2v20H0zM4 0h1v20H4zM7 0h3v20H7zM12 0h1v20h-1zM15 0h2v20h-2zM19 0h1v20h-1zM22 0h1v20h-1zM24 0h2v20h-2z"/></svg>Scannen und abhaken</button>
-        <form id="f-lcode" class="codeform" autocomplete="off">
-          <input id="lcode" inputmode="numeric" placeholder="oder Code eintippen" aria-label="Strichcode eintippen zum Abhaken" maxlength="64">
-          <button class="ghost">Abhaken</button>
-        </form>
-      </div>
-      <div class="hint" id="lscanmsg" aria-live="polite">Kamera auf den Strichcode halten: Produkte im Wagen werden automatisch abgehakt.</div>
-      <div id="lscanres" hidden></div>
-    </div>
-    <div class="sum" id="sum"></div>
-    <div class="board" id="board"></div>
-    <label class="opts"><input type="checkbox" id="book" checked> Gekauftes automatisch in den Vorrat buchen</label>
-    <div id="donewrap" hidden>
-      <h2>Im Wagen gelandet <button class="ghost small" id="clear">Erledigte entfernen</button></h2>
-      <div class="board done" id="doneboard"></div>
+  <section id="old" class="card" hidden>
+    <h2 style="margin-top:0">Deine Daten aus der alten App</h2>
+    <p id="summary"></p>
+    <p><button id="csv">Vorrat als CSV herunterladen</button><button id="json" class="btn ghost">Alles als JSON</button></p>
+    <p class="muted"><small>Die CSV-Datei kannst du in Vorratsheld unter <em>Einstellungen → Daten &amp; Sicherung → CSV importieren</em> einlesen. Alle Artikel landen im Lagerort „Vorrat“ und lassen sich danach umsortieren.</small></p>
+    <div id="listbox" hidden>
+      <h2>Deine alte Einkaufsliste</h2>
+      <ul id="list"></ul>
     </div>
   </section>
-
-  <section id="v-stock" hidden>
-    <div class="scan">
-      <div class="scanrow">
-        <button class="btn scanbtn" id="scanbtn" type="button"><svg width="26" height="20" viewBox="0 0 26 20" aria-hidden="true"><path fill="currentColor" d="M0 0h2v20H0zM4 0h1v20H4zM7 0h3v20H7zM12 0h1v20h-1zM15 0h2v20h-2zM19 0h1v20h-1zM22 0h1v20h-1zM24 0h2v20h-2z"/></svg>Strichcode scannen</button>
-        <form id="f-code" class="codeform" autocomplete="off">
-          <input id="code" inputmode="numeric" placeholder="oder Code eintippen" aria-label="Strichcode eintippen" maxlength="64">
-          <button class="ghost">Suchen</button>
-        </form>
-      </div>
-      <div class="hint" id="scanmsg" aria-live="polite">Kamera auf den Strichcode halten, Nummer eintippen oder einen Handscanner nutzen. Unbekannte Codes werden live bei Open Food, Beauty und Products Facts nachgeschlagen.</div>
-      <div id="scanres" hidden></div>
-    </div>
-    <h2 class="sub">Manuell erfassen</h2>
-    <form class="add stock" id="f-stock" autocomplete="off">
-      <input name="name" placeholder="Produkt im Vorrat, z. B. Nudeln" aria-label="Produkt" required maxlength="60">
-      <input name="qty" type="number" min="0" step="any" value="1" aria-label="Bestand">
-      <select name="unit" aria-label="Einheit"></select>
-      <input name="min" type="number" min="0" step="any" value="1" aria-label="Mindestmenge" title="Mindestmenge">
-      <button class="btn">Erfassen</button>
-      <div class="hint">Bestand · Einheit · Mindestmenge. Fällt der Bestand auf oder unter die Mindestmenge, wird er rot markiert.</div>
-    </form>
-    <input id="search" type="search" placeholder="Vorrat durchsuchen" aria-label="Vorrat durchsuchen">
-    <table>
-      <thead><tr><th>Produkt</th><th>Bestand</th><th>Mindestens</th><th></th></tr></thead>
-      <tbody id="stockrows"></tbody>
-    </table>
-    <div class="empty" id="stockempty" hidden>Noch nichts im Vorrat erfasst.</div>
-  </section>
+  <p id="none" class="muted" hidden><small>Auf diesem Gerät sind keine Daten der alten App gespeichert.</small></p>
 </main>
-</div>
+<script>
+(function () {
+  if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { r.update(); }); });
+  var data = null;
+  try { data = JSON.parse(localStorage.getItem('fe-demo-v1')); } catch (e) { data = null; }
+  var stock = data && data.stock ? Object.keys(data.stock).map(function (k) { return Object.assign({ id: k }, data.stock[k]); }).filter(function (s) { return typeof s.name === 'string' && s.name.trim(); }) : [];
+  var list = data && data.list ? Object.keys(data.list).map(function (k) { return data.list[k]; }).filter(function (s) { return typeof s.name === 'string' && s.name.trim(); }) : [];
+  if (!stock.length && !list.length) { document.getElementById('none').hidden = false; return; }
+  document.getElementById('old').hidden = false;
+  document.getElementById('summary').textContent = 'Auf diesem Gerät sind noch ' + stock.length + ' Vorratsartikel und ' + list.length + ' Einträge auf der Einkaufsliste gespeichert.';
 
-<!-- Familie / Einladen -->
-<dialog id="d-settings">
-  <div class="dlg">
-    <h2 id="d-hname">Familie</h2>
-    <p style="margin:0;color:var(--mut)">Mit diesem Code treten weitere Familienmitglieder bei: App öffnen, anmelden, Code eingeben.</p>
-    <div class="joincode" id="d-code">…</div>
-    <button class="btn" id="d-copy" type="button">Einladung kopieren</button>
-    <div><b>Mitglieder</b><ul class="members" id="d-members"></ul></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="ghost small" id="d-leave" type="button">Familie verlassen</button>
-      <button class="ghost small" id="d-out" type="button">Abmelden</button>
-      <button class="ghost small" id="d-close" type="button" style="margin-left:auto">Schließen</button>
-    </div>
-  </div>
-</dialog>
-
-<!-- Live-Scanner -->
-<div id="scanner" hidden>
-  <video id="svideo" playsinline muted></video>
-  <div class="sframe"><div class="sline"></div></div>
-  <div class="stitle" id="stitle">Strichcode scannen</div>
-  <div class="sbar">
-    <div class="smsg" id="smsg" aria-live="polite">Strichcode in den Rahmen halten</div>
-    <div class="srow">
-      <button class="ghost" id="storch" type="button" hidden>Licht</button>
-      <button class="btn" id="sclose" type="button">Fertig</button>
-    </div>
-  </div>
-</div>
-
-<div class="toast" id="toast" role="status"></div>
-<script src="config.js"></script>
-<script src="app.js"></script>
+  var codes = {};
+  Object.keys((data && data.codes) || {}).forEach(function (code) { var c = data.codes[code]; if (c && c.key && /^\d{8,14}$/.test(code) && !codes[c.key]) codes[c.key] = code; });
+  var UNITS = ['Stk','Pck','Fl','Dose','Glas','Becher','Beutel','Tüte','Kiste','Rolle','Tube','Bund','Tafel','kg','g','l','ml'];
+  function num(v) { v = Number(v) || 0; return String(Math.round(v * 1000) / 1000).replace('.', ','); }
+  function cell(v) { v = String(v == null ? '' : v); return /[";\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  function save(name, type, text) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: type }));
+    a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  document.getElementById('csv').onclick = function () {
+    var rows = [['Produkt', 'Barcode', 'Menge', 'Einheit', 'Lagerort', 'Mindestbestand']];
+    stock.forEach(function (s) {
+      var unit = UNITS.indexOf(s.unit) >= 0 ? s.unit : 'Stk';
+      rows.push([s.name.trim(), codes[s.id] || '', num(s.qty), unit, 'Vorrat', s.min ? num(s.min) : '']);
+    });
+    save('familien-einkauf-vorrat.csv', 'text/csv;charset=utf-8', '\ufeff' + rows.map(function (r) { return r.map(cell).join(';'); }).join('\r\n') + '\r\n');
+  };
+  document.getElementById('json').onclick = function () {
+    save('familien-einkauf-daten.json', 'application/json', JSON.stringify(data, null, 2));
+  };
+  if (list.length) {
+    document.getElementById('listbox').hidden = false;
+    var ul = document.getElementById('list');
+    list.forEach(function (i) { var li = document.createElement('li'); li.textContent = (i.qty ? num(i.qty) + ' ' + (i.unit || '') + ' ' : '') + i.name; ul.appendChild(li); });
+  }
+})();
+</script>
 </body>
 </html>
