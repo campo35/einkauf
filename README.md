@@ -66,6 +66,6 @@ deploy/          Caddy-Konfiguration (HTTPS)
 
 ## Hinweis zur alten Version
 
-Dieses Repository enthielt vorher den Prototyp „Familien-Einkauf“ (Firebase, GitHub Pages). Er wurde vollständig durch Vorratsheld ersetzt. Vorratsheld braucht einen Server und läuft daher **nicht** auf GitHub Pages. GitHub Pages sollte deshalb unter *Settings → Pages* abgeschaltet werden.
+Dieses Repository enthielt vorher den Prototyp „Familien-Einkauf“ (Firebase, GitHub Pages). Er wurde vollständig durch Vorratsheld ersetzt. Vorratsheld braucht einen Server und läuft daher **nicht** auf GitHub Pages. Unter der alten Pages-Adresse steht jetzt eine Hinweisseite. Dort lassen sich die Daten der alten App herunterladen und als CSV in Vorratsheld importieren. Ist das erledigt, kann GitHub Pages unter *Settings → Pages* abgeschaltet werden.
 
 Produktdaten und -bilder stammen von [Open Food Facts](https://world.openfoodfacts.org) (Lizenz ODbL bzw. CC BY-SA).
